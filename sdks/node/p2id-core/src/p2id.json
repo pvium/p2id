@@ -33,21 +33,21 @@
         "factories": {
           "production": null,
           "sandbox": {
-            "address": "G1g7bieZvwjJEeDy15uDDpJtDDhFfmuB7TL26K77CaHm",
+            "address": "APiYg1LiaY3Ue3Pr8XHZGoVLYTStzmmkSkepWZ6ey9n8",
             "authority": "8zZcR2CeWNH1pmmVAFfjL4hdSM6X6ugSQaEBstjtH4yU",
-            "paramsHash": "0x5ee702bdab6c650f2bdec60c1bbddb9024ebeda8a59304902bc8c7ca8efcbe46",
+            "paramsHash": "0xfbb432774a38be1190f3780d257d2559bac2683a28655b972ff57a6d5de86c9a",
             "policyFeeBps": 0,
             "params": {
               "signerKeys": [
                 "0x487140ed4fa91d71559b5e015286c9b76c270883f59a5ae9febac9b291584cd1d4cf5625205d28cbe6c8108a695929208c08f3bdc7790ab7023abe17dcdefc04",
                 "0x84e87db1d90fb3ef5079e6fbe8a50e8f2aee7f8ad66c13b837cc93e016e2b9aa27a0949bf003bb64d5a622a05737d2547efa8980267daf35cc75276cb30c9de5"
               ],
-              "defaultVerifier": "C4uP1e8GtueUQgppaPeiUSwtN6m5pscQcrJsFPNq6A8v",
+              "defaultVerifier": "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2",
               "policy": "9aq8HoqMmH72eSfGSgquGda8moTqinbRuxgQZH5RQX34",
               "defaultImplementation": "7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr",
               "alphaAttester": "8zZcR2CeWNH1pmmVAFfjL4hdSM6X6ugSQaEBstjtH4yU",
               "circuitVersion": 2,
-              "vkHash": "0x3032c70ed03cf803fd426789d694cc8575ebd8d39fc91e9b6263a6e4a919c59e",
+              "vkHash": "0xe608612d83f1a9d68b67a06a15da20a512ffaabef07129488096985ddccf27b6",
               "minRefundWindow": 86400,
               "maxRefundWindow": 7776000
             }
@@ -57,9 +57,9 @@
           "production": {},
           "sandbox": {
             "2": {
-              "program": "C4uP1e8GtueUQgppaPeiUSwtN6m5pscQcrJsFPNq6A8v",
-              "zkVerifier": "2v3hY61vHSBgS8Z6oj5VFJSbfYEYx3cqrfuGJ4TyEJaw",
-              "vkHash": "0x3032c70ed03cf803fd426789d694cc8575ebd8d39fc91e9b6263a6e4a919c59e"
+              "program": "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2",
+              "zkVerifier": "47XJoTgqXW2QP2zyFYnitcZnDiJVas7wiWCuAzLUKejv",
+              "vkHash": "0xe608612d83f1a9d68b67a06a15da20a512ffaabef07129488096985ddccf27b6"
             }
           }
         }

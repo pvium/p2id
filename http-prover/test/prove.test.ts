@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { normalizeNetwork, solanaIat, SUNSPOT_PW_LEN } from '../src/attestation.js';
@@ -52,7 +52,7 @@ test('sunspotd client: starts the daemon once, matches responses by id, fails pe
 import { createInterface } from 'node:readline';
 const args = process.argv.slice(2);
 if (args[args.indexOf('--pk') + 1] !== ${JSON.stringify(join(dir, 'k.pk'))}) { console.log(JSON.stringify({ ready: false, error: 'wrong pk' })); process.exit(1); }
-if (args[args.indexOf('--ccs') + 1] !== ${JSON.stringify(join(dir, 'pvium_identity.42.ccs'))}) { console.log(JSON.stringify({ ready: false, error: 'ccs not cached next to the key by ACIR hash: ' + args.join(' ') })); process.exit(1); }
+if (args[args.indexOf('--ccs') + 1] !== ${JSON.stringify(join(dir, 'pvium_identity.42.gnark-v0.16.4.ccs'))}) { console.log(JSON.stringify({ ready: false, error: 'ccs not cached next to the key by ACIR hash and gnark version: ' + args.join(' ') })); process.exit(1); }
 console.log(JSON.stringify({ ready: true, constraints: 7, publicInputs: 11, loadMs: 1, ccs: 'read' }));
 for await (const line of createInterface({ input: process.stdin })) {
   const req = JSON.parse(line);
@@ -69,8 +69,13 @@ for await (const line of createInterface({ input: process.stdin })) {
       sunspotdBin: daemon, sunspotAcirPath: join(dir, 'acir.json'), workDir: dir,
     };
     const client = new SunspotDaemon(cfg);
-    assert.equal(sunspotCcsPath(cfg), join(dir, 'pvium_identity.42.ccs'));
+    // The cache name carries the ACIR hash and the gnark version (circuit/version.json sunspotGnark),
+    // so a constraint system from another toolchain is never used against these keys.
+    assert.equal(sunspotCcsPath(cfg), join(dir, 'pvium_identity.42.gnark-v0.16.4.ccs'));
     assert.equal(sunspotCcsPath({ ...cfg, sunspotCcsPath: '/x/y.ccs' }), '/x/y.ccs');
+    const { sunspotGnark: _omitted, ...untagged } = JSON.parse(await readFile(cfg.versionJson, 'utf8'));
+    await writeFile(join(dir, 'version.json'), JSON.stringify(untagged));
+    assert.equal(sunspotCcsPath({ ...cfg, versionJson: join(dir, 'version.json') }), join(dir, 'pvium_identity.42.ccs'));
     const info = await client.start();
     assert.equal(info.constraints, 7);
     assert.equal(info.ccs, 'read');

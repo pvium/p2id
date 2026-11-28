@@ -10,7 +10,7 @@ skip-lint = false
 [programs.localnet]
 p2id_policy = "6kABDmgwKTZ9m6DgCNte91cXnZmaTPQF3PSiYu1K9Nur"
 p2id_router = "6H6C79DN1nFPkpt3ZobzrzHqvyLTk8qNFs7GMM11mAMu"
-p2id_solana_verifier = "C4uP1e8GtueUQgppaPeiUSwtN6m5pscQcrJsFPNq6A8v"
+p2id_solana_verifier = "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2"
 p2id_vault = "7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr"
 test_hook = "ETVm4N6WjGkF8NVT8NYJvY54zKqaNuR1EPupuYrJvSV9"
 test_verifier = "CBpmjvYYEQnMkp6HeQxG5GdJXDXkZHmqb6MRFZEQpnsg"
@@ -34,4 +34,4 @@ upgradeable = true
 p2id_router = "6H6C79DN1nFPkpt3ZobzrzHqvyLTk8qNFs7GMM11mAMu"
 p2id_policy = "6kABDmgwKTZ9m6DgCNte91cXnZmaTPQF3PSiYu1K9Nur"
 p2id_vault = "7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr"
-p2id_solana_verifier = "C4uP1e8GtueUQgppaPeiUSwtN6m5pscQcrJsFPNq6A8v"
+p2id_solana_verifier = "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2"

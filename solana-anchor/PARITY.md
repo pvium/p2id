@@ -97,12 +97,21 @@ make_default)` / `register_implementation` / `cancel_implementation_proposal` /
       388-byte proof + 364-byte witness, refuses a wrong or missing registerer, claims in a legacy
       transaction (≤ 1232 bytes) and checks the rent came back. `refresh_proof` keeps the inline form
       for the proof-only refresh that fits, plus the buffer. The one-shot flow is register then claim.
+- [x] **gnark 0.16.4 (GHSA-7fx8-hmgc-82jp).** Sunspot and trusted-setup pin gnark 0.14.0, whose emulated
+      P-256 scalar multiplication never checked the prover's hinted point is on the curve: an ES256
+      signature, hence a P2ID proof, could be forged. Sunspot's `ecdsa_secp256r1` black box is the
+      affected `ecdsa.PublicKey.IsValid`. `sunspot-install.sh` now bumps both modules to gnark 0.16.4
+      (the fix adds constraints: 5,152,321 -> 6,364,853), as does the prover image. Every key from the
+      old gnark is void; the sandbox was re-set-up (vk e608612d…) and must be redeployed, and the
+      production ceremony runs only on the new constraint system. The prover names its constraint-
+      system cache after the gnark version too (`version.json` sunspotGnark). Ethereum (Barretenberg)
+      is unaffected.
 - [x] **Real verifier end to end.** Toolchain and artifacts: `circuit/scripts/sunspot-install.sh`
       (Sunspot and Reilabs' trusted-setup, pinned commits, built into `.tools/`), `sunspot-build.sh
 <environment>` (Noir beta.22 compile in a staging dir, `sunspot compile`, keys, `sunspot deploy`),
       `sunspot-prove.sh` (witness, proof, `.json` for the verifier), `sunspot-ceremony.sh` (production
       phase 2 over the Perpetual Powers of Tau), `yarn verify-proof` (simulate the deployed adapter with a
-      real proof). Done locally for sandbox: 5,152,321 constraints (power 23), 2.6 GB proving key, 1680
+      real proof). Done locally for sandbox: 6,364,853 constraints (power 23), 2.8 GB proving key, 1680
       byte vk, 197 KB verifier program; `yarn deploy --cluster localnet` deployed it, built the adapter
       against it and the binding probe passed; a real proof from the sample token (Solana wallet) was
       accepted by the adapter and returned the expected attestation. The prover's noir_js (beta.26)
@@ -114,11 +123,11 @@ verify/extract-keys`, then `sunspot prove` with the ceremony pk and `sunspot ver
 deploy` with the vk re-encoded raw (`keyraw`: the tool writes compressed points, Sunspot's
       generator reads raw). Open: the production ceremony itself (the 2^23 ptau file is 9.7 GB; phase 2
       over 5.2M constraints wants a 36 GB class machine; two or more contributors), a devnet run of the
-      sandbox artifacts (the 2.6 GB sandbox pk must then be kept for the prover, and the program keypair
+      sandbox artifacts (the 2.8 GB sandbox pk must then be kept for the prover, and the program keypair
       for redeploys), and the suite still runs against `test_verifier` (the adapter in `target/deploy`
       is rebuilt for it by `anchor build`). The http-prover's Solana path was confirmed live (the sample
       token, Solana wallet: proof accepted by the deployed adapter) and then reworked: a resident
-      prover (`http-prover/sunspotd`, loads the 2.6 GB key once, ~11 s per proof instead of ~70 s),
+      prover (`http-prover/sunspotd`, loads the 2.8 GB key once, ~11 s per proof instead of ~70 s),
       keys fetched onto the volume by URL and hash-checked at startup, `vkHash` on Solana attestations,
       the iat check for both backends, 503 health until the key is loaded, sunspotd built in the image.
 - [x] **Alpha attestation.** EVM gates every payout (`refreshProof`, `refreshProofAndSweep`,

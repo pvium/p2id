@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Groth16 trusted setup for the production Solana verifier: a phase-2 MPC ceremony over the P2ID
-# constraint system, with Reilabs' trusted-setup tool (gnark 0.14 mpcsetup, the same gnark Sunspot
-# uses). Groth16 needs a circuit-specific setup; its proving key is sound as long as ONE contributor
+# constraint system, with Reilabs' trusted-setup tool (gnark mpcsetup, bumped to the same gnark
+# Sunspot uses by sunspot-install.sh: 0.16.4 or later, see GHSA-7fx8-hmgc-82jp there). Groth16 needs a circuit-specific setup; its proving key is sound as long as ONE contributor
 # destroyed their randomness. `sunspot setup` is one party on one machine and is never used for
 # production.
 #

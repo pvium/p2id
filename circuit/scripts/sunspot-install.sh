@@ -5,7 +5,8 @@
 # Nothing is written outside the repo except what `go build` needs, and Go's caches are kept under
 # .tools too. Afterwards: `source .tools/env.sh` puts both tools and the matching nargo on PATH.
 #
-# Prerequisites (not installed here): Go >= 1.24, a Rust toolchain, the Solana CLI (cargo build-sbf),
+# Prerequisites (not installed here): Go >= 1.24 (gnark needs 1.26.8; GOTOOLCHAIN=auto fetches it into
+# .tools), a Rust toolchain, the Solana CLI (cargo build-sbf),
 # and nargo 1.0.0-beta.22, the Noir release Sunspot pins (`noirup -v 1.0.0-beta.22`; the EVM path
 # uses a newer nargo, both can be installed side by side as ~/.nargo/bin/nargo-<version>).
 set -euo pipefail
@@ -17,8 +18,15 @@ SUNSPOT_COMMIT=0a9f7d01070cfb8b34cbfa77e4782e18adacc096 # 2026-10-06, after the 
 TRUSTED_SETUP_REPO=https://github.com/reilabs/trusted-setup.git
 TRUSTED_SETUP_COMMIT=c31d1ff5970fe3fdcdc896056c7fe53fdbad0a1f # 2026-06-22, gnark 0.14.0 like Sunspot
 NOIR_VERSION=1.0.0-beta.22
+# Both upstreams pin gnark 0.14.0, which is open to GHSA-7fx8-hmgc-82jp: the emulated P-256 scalar
+# multiplication never checked that the prover's hinted point is on the curve, so an ES256 signature,
+# and with it a P2ID proof, can be forged. Fixed in gnark 0.16.4 by adding constraints; the bump is
+# applied to both modules after checkout, and every key made with the old gnark is void (the fix is
+# in the constraint system, not the library). gnark-crypto is the pseudo-version gnark 0.16.4 requires.
+GNARK_VERSION=v0.16.4
+GNARK_CRYPTO_VERSION=v0.21.1-0.20260913224755-1409fe592052
 
-export GOMODCACHE=$TOOLS/go/mod GOCACHE=$TOOLS/go/cache GOFLAGS=-mod=mod
+export GOMODCACHE=$TOOLS/go/mod GOCACHE=$TOOLS/go/cache GOFLAGS=-mod=mod GOTOOLCHAIN=auto
 mkdir -p "$TOOLS" "$GOMODCACHE" "$GOCACHE"
 
 need() { command -v "$1" >/dev/null 2>&1 || { echo "missing: $1 ($2)" >&2; exit 1; }; }
@@ -49,7 +57,15 @@ checkout() { # name repo commit
   echo "$1 at $(git -C "$dir" rev-parse --short HEAD)"
 }
 
+# Move a checked-out Go module to the pinned gnark (see GNARK_VERSION above).
+bump_gnark() { # dir
+  (cd "$1" && go get "github.com/consensys/gnark@$GNARK_VERSION" "github.com/consensys/gnark-crypto@$GNARK_CRYPTO_VERSION" \
+    && go mod tidy >/dev/null 2>&1 || true)
+  echo "$(basename "$(dirname "$1")")/$(basename "$1"): gnark $(cd "$1" && go list -m -f '{{.Version}}' github.com/consensys/gnark)"
+}
+
 checkout sunspot "$SUNSPOT_REPO" "$SUNSPOT_COMMIT"
+bump_gnark "$TOOLS/sunspot/go"
 # Our own small programs are built inside Sunspot's module so they read its files with the same
 # gnark: ccsinfo (size of a constraint system, decides the powers-of-tau file), keyraw (re-encode a
 # ceremony key in the raw form Sunspot's verifier generator reads) and sunspotd (the resident
@@ -64,6 +80,7 @@ cp "$ROOT/http-prover/sunspotd/main.go" "$TOOLS/sunspot/go/cmd/sunspotd/main.go"
   && go build -o keyraw ./cmd/keyraw && go build -o sunspotd ./cmd/sunspotd)
 
 checkout trusted-setup "$TRUSTED_SETUP_REPO" "$TRUSTED_SETUP_COMMIT"
+bump_gnark "$TOOLS/trusted-setup"
 # Offline-only entrypoint: the upstream main also wires a gRPC ceremony server whose protobuf code
 # needs protoc to generate. The ceremony here is run offline (contributors on their own machines).
 mkdir -p "$TOOLS/trusted-setup/cmd/offline"

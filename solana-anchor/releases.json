@@ -12,7 +12,7 @@
       "verifierProgram": "p2id_solana_verifier",
       "zkVerifier": {
         "sandbox": {
-          "vkHash": "0x3032c70ed03cf803fd426789d694cc8575ebd8d39fc91e9b6263a6e4a919c59e",
+          "vkHash": "0xe608612d83f1a9d68b67a06a15da20a512ffaabef07129488096985ddccf27b6",
           "vk": "../circuit/target/sunspot/sandbox/pvium_identity.vk",
           "so": "../circuit/target/sunspot/sandbox/pvium_identity.so",
           "keypair": "../circuit/target/sunspot/sandbox/pvium_identity-keypair.json"
@@ -25,8 +25,8 @@
         }
       },
       "programKeyReleases": {
-        "verifier": 1,
-        "zkVerifier": 1
+        "verifier": 2,
+        "zkVerifier": 2
       }
     }
   },

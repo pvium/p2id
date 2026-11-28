@@ -19,7 +19,7 @@
     "authority": "8zZcR2CeWNH1pmmVAFfjL4hdSM6X6ugSQaEBstjtH4yU",
     "alphaAttester": "8zZcR2CeWNH1pmmVAFfjL4hdSM6X6ugSQaEBstjtH4yU",
     "circuitVersion": 2,
-    "vkHash": "0x3032c70ed03cf803fd426789d694cc8575ebd8d39fc91e9b6263a6e4a919c59e",
+    "vkHash": "0xe608612d83f1a9d68b67a06a15da20a512ffaabef07129488096985ddccf27b6",
     "policyFeeBps": 0,
     "minRefundWindow": 86400,
     "maxRefundWindow": 7776000
@@ -28,16 +28,16 @@
     "router": "6H6C79DN1nFPkpt3ZobzrzHqvyLTk8qNFs7GMM11mAMu",
     "policy": "6kABDmgwKTZ9m6DgCNte91cXnZmaTPQF3PSiYu1K9Nur",
     "implementation": "7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr",
-    "verifier": "C4uP1e8GtueUQgppaPeiUSwtN6m5pscQcrJsFPNq6A8v",
-    "zkVerifier": "2v3hY61vHSBgS8Z6oj5VFJSbfYEYx3cqrfuGJ4TyEJaw"
+    "verifier": "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2",
+    "zkVerifier": "47XJoTgqXW2QP2zyFYnitcZnDiJVas7wiWCuAzLUKejv"
   },
-  "paramsHash": "0x5ee702bdab6c650f2bdec60c1bbddb9024ebeda8a59304902bc8c7ca8efcbe46",
-  "factory": "G1g7bieZvwjJEeDy15uDDpJtDDhFfmuB7TL26K77CaHm",
-  "verifierConfig": "7gzZKckj5gW3C3nn1V44qm12Ga7bsE7bQpdKKEGKq26t",
+  "paramsHash": "0xfbb432774a38be1190f3780d257d2559bac2683a28655b972ff57a6d5de86c9a",
+  "factory": "APiYg1LiaY3Ue3Pr8XHZGoVLYTStzmmkSkepWZ6ey9n8",
+  "verifierConfig": "4WeKNeWCoUGefw24WSGYkm4Va7jNw4VHC1vRu9fAE2GR",
   "policyPda": "9aq8HoqMmH72eSfGSgquGda8moTqinbRuxgQZH5RQX34",
   "implAuthority": "2S4viRtcMdRggL1m93htCVTUTFbMgMbWxu5wNNKLaZmb",
   "status": {
-    "checkedAt": "2026-11-27T22:10:40.286Z",
+    "checkedAt": "2026-11-28T19:20:29.671Z",
     "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
     "zkVerifier": "immutable",
     "zkVerifierUpgradeAuthority": null,
@@ -52,7 +52,7 @@
     "factoryAuthority": "8zZcR2CeWNH1pmmVAFfjL4hdSM6X6ugSQaEBstjtH4yU",
     "alphaAttester": "8zZcR2CeWNH1pmmVAFfjL4hdSM6X6ugSQaEBstjtH4yU",
     "alphaEpoch": 0,
-    "defaultVerifier": "C4uP1e8GtueUQgppaPeiUSwtN6m5pscQcrJsFPNq6A8v",
+    "defaultVerifier": "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2",
     "implementations": [
       "7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr"
     ],
@@ -60,7 +60,7 @@
     "verifierAlpha": true,
     "keySetRevision": 0,
     "constraintSigners": [],
-    "policyBound": true,
+    "policyBound": false,
     "pendingAuthorityInstructions": 0
   }
 }

@@ -14,6 +14,12 @@ export interface CircuitVersion {
   circuitHash: string;
   /** nargo's `hash` of the Sunspot (Noir beta.22) artifact the Groth16 keys were generated from. */
   sunspotCircuitHash: string;
+  /**
+   * The gnark version the Groth16 keys were made with. The same ACIR compiles to a different
+   * constraint system under a different gnark (0.16.4 added constraints to the P-256 gadget), so it
+   * is part of the constraint-system cache name.
+   */
+  sunspotGnark?: string;
 }
 
 export interface ProverConfig {
@@ -134,14 +140,17 @@ export function readCircuitHash(path: string): string {
 
 /**
  * Where sunspotd keeps the constraint system: SUNSPOT_CCS_PATH, or a file next to the proving key
- * named after the ACIR's hash. Compiling it takes ~15 s and is deterministic, so the first start
- * writes it and later starts read it (~2 s); a different ACIR gets a different name and recompiles.
- * Next to the key means on the data volume in a deployment, and in the sunspot-build.sh output
- * directory locally.
+ * named after the ACIR's hash and the gnark version (version.json `sunspotGnark`). Compiling it
+ * takes ~15 s and is deterministic, so the first start writes it and later starts read it (~2 s); a
+ * different ACIR or gnark gets a different name and recompiles, so a cache from the previous gnark
+ * can never prove against a key set made with the new one. Next to the key means on the data volume
+ * in a deployment, and in the sunspot-build.sh output directory locally.
  */
 export function sunspotCcsPath(cfg: ProverConfig): string {
   if (cfg.sunspotCcsPath) return cfg.sunspotCcsPath;
-  return join(dirname(cfg.sunspotPkPath!), `pvium_identity.${readCircuitHash(cfg.sunspotAcirPath)}.ccs`);
+  const gnark = readVersionJson(cfg).sunspotGnark;
+  const tag = gnark ? `.gnark-${gnark.replace(/[^0-9A-Za-z.-]/g, '')}` : '';
+  return join(dirname(cfg.sunspotPkPath!), `pvium_identity.${readCircuitHash(cfg.sunspotAcirPath)}${tag}.ccs`);
 }
 
 /**

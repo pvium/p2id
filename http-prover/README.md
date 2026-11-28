@@ -152,14 +152,16 @@ circuit; `yarn sync` refreshes it from `circuit/scripts/sunspot-build.sh`'s outp
 `sunspotd`, a small resident prover (`sunspotd/main.go`, built inside the pinned Sunspot module by
 `circuit/scripts/sunspot-install.sh` and by the Docker image). It loads the ACIR, the constraint
 system and the proving key once, at startup, then proves on request over stdin/stdout. The proving
-key is 2.6 GB and takes about 30 s to load, so this is the difference between about 11 s and about
+key is 2.8 GB and takes about 30 s to load, so this is the difference between about 11 s and about
 70 s per proof, and between one resident copy of the key and one per request. Memory: about 8 GB
 for the resident prover while proving.
 
-The constraint system (276 MB) is not shipped: the first start compiles it from the ACIR (about
-15 s, deterministic) and writes it next to the proving key, named after the ACIR's hash
-(`pvium_identity.<hash>.ccs`), and later starts read it in a couple of seconds. A changed ACIR gets a
-different name and is recompiled; deleting the file has the same effect. `SUNSPOT_CCS_PATH` names
+The constraint system (377 MB) is not shipped: the first start compiles it from the ACIR (about
+15 s, deterministic) and writes it next to the proving key, named after the ACIR's hash and the gnark
+version in `circuit/version.json` (`pvium_identity.<hash>.gnark-<version>.ccs`), and later starts
+read it in a couple of seconds. A changed ACIR or gnark gets a different name and is recompiled, so a
+cache left from an earlier toolchain is never used against keys from a newer one; deleting the file
+has the same effect. `SUNSPOT_CCS_PATH` names
 the file explicitly, for instance `circuit/target/sunspot/pvium_identity.ccs` from the build script
 when running locally.
 
