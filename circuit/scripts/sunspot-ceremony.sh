@@ -65,23 +65,20 @@ case "$cmd" in
     nn=$(printf '%02d' "$power")
     file=ppot_0080_$nn.ptau
     ptau=$PTAU_DIR/$file
+    url=${PTAU_URL:-https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/$file}
     mkdir -p "$PTAU_DIR" "$CEREMONY"
     if [ ! -f "$ptau" ]; then
       # PSE's mirror of the prepared Perpetual Powers of Tau files (round 80). The older Hermez
       # mirrors (powersOfTau28_hez_final_NN.ptau) no longer serve; PTAU_URL overrides.
-      url=${PTAU_URL:-https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/$file}
       echo "downloading $url"
       curl -fL --retry 5 -C - -o "$ptau.part" "$url" && mv "$ptau.part" "$ptau"
     fi
     echo "ptau: $ptau"
-    if command -v b2sum >/dev/null; then
-      echo "  blake2b: $(b2sum "$ptau" | cut -d' ' -f1)"
-    fi
-    echo "  sha256:  $(sha "$ptau")"
-    echo "  compare with the hash the Perpetual Powers of Tau repository publishes for this file"
+    actual_sha=$(sha "$ptau")
+    echo "  sha256: $actual_sha"
     "$TS" ptau --ptau "$ptau" --phase1 "$CEREMONY/phase1.ph1"
     transcript circuit "{\"ccs\": \"$OUT/$NAME.ccs\", \"ccsSha256\": \"$(sha "$OUT/$NAME.ccs")\", \"acirSha256\": \"$(sha "$OUT/$NAME.json")\"}"
-    transcript phase1 "{\"source\": \"Perpetual Powers of Tau round 80, $file\", \"url\": \"$url\", \"power\": $power, \"ptauSha256\": \"$(sha "$ptau")\", \"phase1Sha256\": \"$(sha "$CEREMONY/phase1.ph1")\"}"
+    transcript phase1 "{\"source\": \"Perpetual Powers of Tau round 80, $file\", \"url\": \"$url\", \"power\": $power, \"ptauSha256\": \"$actual_sha\", \"phase1Sha256\": \"$(sha "$CEREMONY/phase1.ph1")\"}"
     echo "phase 1 ready: $CEREMONY/phase1.ph1"
     ;;
   init)

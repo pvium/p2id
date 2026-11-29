@@ -105,7 +105,14 @@ make_default)` / `register_implementation` / `cancel_implementation_proposal` /
       old gnark is void; the sandbox was re-set-up (vk e608612d…) and must be redeployed, and the
       production ceremony runs only on the new constraint system. The prover names its constraint-
       system cache after the gnark version too (`version.json` sunspotGnark). Ethereum (Barretenberg)
-      is unaffected.
+      is unaffected. Validation on the bumped toolchain (2026-11-28): gnark's own regression tests
+      run inside the pinned Sunspot module (`TestScalarMulFakeGLV_OffCurveHintRegression`, the
+      forgery vector, plus `TestAddUnifiedYSumZeroDistinctX` and the P-256 ECDSA gadget tests) pass;
+      Sunspot's full ACIR prove-and-verify suite (36 samples, `ecdsa_secp256r1` and the failing
+      secp256k1 case included) passes; our sample proof verifies in Go, on a local validator and on
+      devnet, and a proof from the gnark-0.14 keys is rejected by the new program. The frozen build
+      (source commit, tool commits and versions, ACIR / CCS / program / key hashes) is
+      `releases.json` circuits.2.build; `sunspot compile` of the pinned ACIR reproduces ccsSha256.
 - [x] **Real verifier end to end.** Toolchain and artifacts: `circuit/scripts/sunspot-install.sh`
       (Sunspot and Reilabs' trusted-setup, pinned commits, built into `.tools/`), `sunspot-build.sh
 <environment>` (Noir beta.22 compile in a staging dir, `sunspot compile`, keys, `sunspot deploy`),

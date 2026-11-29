@@ -10,12 +10,34 @@
   "circuits": {
     "2": {
       "verifierProgram": "p2id_solana_verifier",
+      "programKeyReleases": {
+        "verifier": 2,
+        "zkVerifier": 2
+      },
+      "build": {
+        "frozenAt": "2026-11-28",
+        "circuitSourceCommit": "de80df0",
+        "nargo": "1.0.0-beta.22",
+        "acirHash": "5734078211215968364",
+        "acirSha256": "0xd7fc826a7bca8e3b0f0409861ffb91f6f2a305539086c730d41326a9e4afcef2",
+        "sunspotCommit": "0a9f7d01070cfb8b34cbfa77e4782e18adacc096",
+        "trustedSetupCommit": "c31d1ff5970fe3fdcdc896056c7fe53fdbad0a1f",
+        "gnark": "v0.16.4",
+        "gnarkCrypto": "v0.21.1-0.20260913224755-1409fe592052",
+        "go": "1.26.8",
+        "gnarkSolanaVerifierLib": "2.0.0",
+        "constraints": 6364853,
+        "ccsSha256": "0x3cb84d345426f67ec493023530c26678600f8de98ca9bb75f091a118f6c37604",
+        "notes": "The constraint system every key set of this circuit version is generated from: the pinned ACIR compiled by Sunspot at these tool versions (gnark 0.16.4 closes GHSA-7fx8-hmgc-82jp; gnark 0.14 keys are void). Deterministic: `sunspot compile` of this ACIR with these versions reproduces ccsSha256. A different ccsSha256 is a different circuit for Groth16 purposes and needs new keys, a new program and, for production, a new ceremony."
+      },
       "zkVerifier": {
         "sandbox": {
           "vkHash": "0xe608612d83f1a9d68b67a06a15da20a512ffaabef07129488096985ddccf27b6",
           "vk": "../circuit/target/sunspot/sandbox/pvium_identity.vk",
           "so": "../circuit/target/sunspot/sandbox/pvium_identity.so",
-          "keypair": "../circuit/target/sunspot/sandbox/pvium_identity-keypair.json"
+          "keypair": "../circuit/target/sunspot/sandbox/pvium_identity-keypair.json",
+          "soSha256": "0xcb942de422f14fe8ddf6b0fc282d4e287198b4fe8716edb6555fbe4bc152b655",
+          "pkSha256": "0xf383fd5486c15888de0f1be7819b8705940f195c03cb66fb442655286d6afbd0"
         },
         "production": {
           "vkHash": null,
@@ -23,10 +45,6 @@
           "so": "../circuit/target/sunspot/production/pvium_identity.so",
           "keypair": "../circuit/target/sunspot/production/pvium_identity-keypair.json"
         }
-      },
-      "programKeyReleases": {
-        "verifier": 2,
-        "zkVerifier": 2
       }
     }
   },
