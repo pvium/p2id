@@ -26,7 +26,7 @@ pub mod errors;
 
 use errors::VaultError;
 
-declare_id!("7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr");
+declare_id!("Cp9tjetuYt9yJokxjBUWXtMDwPXQNmCnyaqWVn22BZ4p");
 
 /// Seed of a registered proof: PDA(["p2id.proof.v1", registerer, sha256(payload)]).
 pub const PROOF_BUFFER_SEED: &[u8] = b"p2id.proof.v1";

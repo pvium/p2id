@@ -35,3 +35,9 @@ p2id_router = "6H6C79DN1nFPkpt3ZobzrzHqvyLTk8qNFs7GMM11mAMu"
 p2id_policy = "6kABDmgwKTZ9m6DgCNte91cXnZmaTPQF3PSiYu1K9Nur"
 p2id_vault = "7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr"
 p2id_solana_verifier = "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2"
+
+[programs.mainnet]
+p2id_router = "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84"
+p2id_policy = "3sxHpa5bnZpTajnbaqwUM2VN2K3wzEC9cSyqKjQ7SNmy"
+p2id_vault = "Cp9tjetuYt9yJokxjBUWXtMDwPXQNmCnyaqWVn22BZ4p"
+p2id_solana_verifier = "CfQ2XeoVHLdTZb8HLewMmrrNKq4wXnZVw1A6WpWCj66W"

@@ -65,8 +65,10 @@
       "retiredConstraintSigners": []
     },
     "production": {
-      "alphaAttester": null,
-      "constraintSigners": [],
+      "alphaAttester": "GJn46ygTWUH64TBn6GaLc3L57irv27wwBq7BoW2MkFTk",
+      "constraintSigners": [
+        "GJn46ygTWUH64TBn6GaLc3L57irv27wwBq7BoW2MkFTk"
+      ],
       "retiredConstraintSigners": []
     }
   },

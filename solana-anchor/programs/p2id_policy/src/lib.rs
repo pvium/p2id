@@ -10,7 +10,7 @@ use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
 pub mod token;
 use token::transfer_tokens;
 
-declare_id!("6kABDmgwKTZ9m6DgCNte91cXnZmaTPQF3PSiYu1K9Nur");
+declare_id!("3sxHpa5bnZpTajnbaqwUM2VN2K3wzEC9cSyqKjQ7SNmy");
 
 pub const POLICY_SEED: &[u8] = b"p2id.policy.v1";
 pub const POLICY_MINT_SEED: &[u8] = b"p2id.policy-mint.v1";

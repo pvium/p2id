@@ -27,7 +27,7 @@ use errors::RouterError;
 use hash::{factory_params_hash, sha256};
 use state::*;
 
-declare_id!("6H6C79DN1nFPkpt3ZobzrzHqvyLTk8qNFs7GMM11mAMu");
+declare_id!("9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84");
 
 // ------------------------------------------------------------------ events (EVM IP2IDVault names)
 

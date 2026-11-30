@@ -14,7 +14,7 @@ pub mod witness;
 
 use witness::{parse_public_witness, PW_LEN};
 
-declare_id!("FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2");
+declare_id!("CfQ2XeoVHLdTZb8HLewMmrrNKq4wXnZVw1A6WpWCj66W");
 
 /// The proof-system program: a Sunspot-generated Groth16 verifier for the P2ID circuit.
 pub const ZK_VERIFIER: Pubkey =
