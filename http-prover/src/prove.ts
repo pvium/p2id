@@ -1,18 +1,23 @@
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { Worker } from 'node:worker_threads';
 import type { ProverConfig } from './config.js';
 import { InputError } from './errors.js';
+import { SunspotDaemon, type SunspotdReady } from './sunspotd.js';
 import type { CircuitInputs } from './witness.js';
 
 const execFileAsync = promisify(execFile);
 
+export type ProofNetwork = 'ethereum' | 'solana';
+
 export interface ProofBundle {
   proof: Buffer;
   publicInputs: Buffer;
+  /** Sunspot's complete serialized gnark public witness, required by Solana verifiers. */
+  publicWitness?: Buffer;
 }
 
 /** Thrown when the wait queue is full; the HTTP layer maps it to 503 + Retry-After. */
@@ -24,63 +29,98 @@ export class QueueFullError extends Error {
 }
 
 /**
- * Solves the circuit in a worker thread (noir_js WASM) and proves with the native bb binary.
- * Jobs are gated to `maxConcurrency` at a time (each prove peaks ~3 GB) with a bounded wait queue.
+ * Solves the circuit in a worker thread (noir_js WASM) and proves with the native bb binary
+ * (Ethereum) or the resident sunspotd prover (Solana). Jobs are gated to `maxConcurrency` at a time
+ * (an Ethereum prove peaks ~3 GB; a Solana prove runs inside sunspotd, which holds the proving key
+ * resident and proves one at a time) with a bounded wait queue.
  */
 export class Prover {
   private worker: Worker;
+  private sunspotWorker?: Worker;
+  readonly sunspotd: SunspotDaemon;
   private nextId = 1;
-  private pending = new Map<number, { resolve: (w: Uint8Array) => void; reject: (e: Error) => void }>();
+  private pending = new Map<number, { worker: Worker; resolve: (w: Uint8Array) => void; reject: (e: Error) => void }>();
   private running = 0;
   private queue: Array<() => void> = [];
 
   constructor(private readonly cfg: ProverConfig) {
-    this.worker = new Worker(join(dirname(fileURLToPath(import.meta.url)), 'solver.worker.js'), {
-      workerData: { circuitJson: cfg.circuitJson },
-    });
-    this.worker.on('message', (m: { id: number; witness?: Uint8Array; error?: string }) => {
-      const p = this.pending.get(m.id);
-      if (!p) return;
-      this.pending.delete(m.id);
-      if (m.witness) p.resolve(m.witness);
-      else p.reject(new InputError(`circuit rejected the inputs: ${m.error}`));
-    });
-    this.worker.on('error', (e) => {
-      for (const p of this.pending.values()) p.reject(e);
-      this.pending.clear();
-    });
-    this.worker.unref();
+    this.worker = this.createWorker(cfg.circuitJson);
+    this.sunspotd = new SunspotDaemon(cfg);
+  }
+
+  /** Start the Solana prover now (loads the proving key) instead of on the first request. */
+  startSolana(): Promise<SunspotdReady> {
+    return this.sunspotd.start();
   }
 
   get stats() {
     return { inFlight: this.running, queued: this.queue.length, maxConcurrency: this.cfg.maxConcurrency, maxQueue: this.cfg.maxQueue };
   }
 
-  async prove(inputs: CircuitInputs): Promise<ProofBundle> {
+  async prove(inputs: CircuitInputs, network: ProofNetwork = 'ethereum'): Promise<ProofBundle> {
     await this.acquire();
     try {
-      const witness = await this.solve(inputs);
-      return await this.runBb(witness);
+      const witness = await this.solve(inputs, network);
+      return network === 'solana' ? await this.runSunspot(witness) : await this.runBb(witness);
     } finally {
       this.release();
     }
   }
 
   async close(): Promise<void> {
-    await this.worker.terminate();
+    await Promise.all([this.worker.terminate(), this.sunspotWorker?.terminate(), this.sunspotd.close()]);
   }
 
-  private solve(inputs: CircuitInputs): Promise<Uint8Array> {
+  private solve(inputs: CircuitInputs, network: ProofNetwork): Promise<Uint8Array> {
     const id = this.nextId++;
+    // Solana witnesses come from the ACIR Sunspot reads (compiled with its Noir release), never
+    // from the Ethereum artifact: the two circuits' witness layouts are not interchangeable.
+    const worker = network === 'solana'
+      ? (this.sunspotWorker ??= this.createWorker(resolve(this.cfg.sunspotAcirPath)))
+      : this.worker;
     // Keep the process alive while a solve is in flight; the worker is unref'd when idle so an
     // otherwise-finished process (tests, CLI use) can exit without an explicit close().
-    this.worker.ref();
+    worker.ref();
     return new Promise<Uint8Array>((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.worker.postMessage({ id, inputs });
+      this.pending.set(id, { worker, resolve, reject });
+      worker.postMessage({ id, inputs });
     }).finally(() => {
-      if (this.pending.size === 0) this.worker.unref();
+      if (![...this.pending.values()].some((p) => p.worker === worker)) worker.unref();
     });
+  }
+
+  private createWorker(circuitJson: string): Worker {
+    const workerFile = fileURLToPath(new URL(
+      import.meta.url.endsWith('.ts') ? './solver.worker.ts' : './solver.worker.js',
+      import.meta.url,
+    ));
+    const worker = new Worker(workerFile, {
+      workerData: { circuitJson },
+    });
+    worker.on('message', (m: { id: number; witness?: Uint8Array; error?: string }) => {
+      const p = this.pending.get(m.id);
+      if (!p || p.worker !== worker) return;
+      this.pending.delete(m.id);
+      if (m.witness) p.resolve(m.witness);
+      else p.reject(new InputError(`circuit rejected the inputs: ${m.error}`));
+    });
+    worker.on('error', (e) => {
+      for (const [id, p] of this.pending) {
+        if (p.worker === worker) {
+          p.reject(e);
+          this.pending.delete(id);
+        }
+      }
+    });
+    worker.unref();
+    return worker;
+  }
+
+  /** The witness never touches the disk here; sunspotd keeps it on its work dir for the prove. */
+  private async runSunspot(witness: Uint8Array): Promise<ProofBundle> {
+    if (!this.cfg.sunspotPkPath) throw new Error('Solana proving is not configured; set SUNSPOT_PK_PATH or SUNSPOT_PK_URL');
+    const { proof, publicWitness } = await this.sunspotd.prove(witness);
+    return { proof, publicWitness, publicInputs: publicWitness };
   }
 
   /** bb proves and, with --verify, checks its own output against the vk before we return it. */
@@ -100,6 +140,7 @@ export class Prover {
     } finally {
       await rm(dir, { recursive: true, force: true }); // the witness contains the token
     }
+
   }
 
   private acquire(): Promise<void> {

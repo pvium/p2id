@@ -10,8 +10,9 @@ a different payment namespace. The SDK defaults to Pvium’s production factory.
 
 Learn more about P2ID in the [P2ID protocol specification](https://github.com/pvium/zkid/blob/main/P2ID.md).
 
-The package includes identity hashing, address derivation and Solidity sources. For off-chain
-proof verification, use
+The package includes identity hashing, address derivation for EVM chains and Solana, the Solidity
+sources and the Anchor IDLs. The root export is the EVM API; Solana is under
+`@pvium/p2id-core/solana` (see [Solana](#solana)). For off-chain proof verification, use
 [`@pvium/p2id-verifier`](https://www.npmjs.com/package/@pvium/p2id-verifier).
 
 ## Install
@@ -77,7 +78,9 @@ const to = p2idAddress({
 });
 
 // the native coin (BNB on BNB Chain, ETH on Base)
-await (await signer.sendTransaction({ to, value: ethers.parseEther('0.1') })).wait();
+await (
+  await signer.sendTransaction({ to, value: ethers.parseEther('0.1') })
+).wait();
 
 // an ERC-20
 const USDC = '0x…'; // the token's contract address on the chain you are paying on
@@ -121,9 +124,11 @@ const ref = ethers.id('invoice-42'); // application-defined bytes32; ethers.Zero
 
 // Native coin: use the zero address for `token` and send `amount` as transaction value.
 const amount = ethers.parseEther('0.1');
-await (await factory.fund(id, ethers.ZeroAddress, amount, NO_CONSTRAINT, WEEK, ref, {
-  value: amount,
-})).wait();
+await (
+  await factory.fund(id, ethers.ZeroAddress, amount, NO_CONSTRAINT, WEEK, ref, {
+    value: amount,
+  })
+).wait();
 
 // an ERC-20: approve the factory, then fund
 const USDC = '0x…'; // the token's contract address
@@ -133,7 +138,9 @@ const usdc = new ethers.Contract(
   signer,
 );
 await (await usdc.approve(await factory.getAddress(), 25_000_000n)).wait();
-const receipt = await (await factory.fund(id, USDC, 25_000_000n, NO_CONSTRAINT, WEEK, ref)).wait();
+const receipt = await (
+  await factory.fund(id, USDC, 25_000_000n, NO_CONSTRAINT, WEEK, ref)
+).wait();
 ```
 
 `fund` records the factory's default verifier for the deposit. Read the vault's `Funded`
@@ -167,9 +174,17 @@ Use `fundWith` to select an approved verifier for that payment. With the ERC-20 
 and factory from the example above:
 
 ```ts
-const receipt = await (await factory.fundWith(
-  id, verifierAddress, USDC, 25_000_000n, NO_CONSTRAINT, WEEK, ref,
-)).wait();
+const receipt = await (
+  await factory.fundWith(
+    id,
+    verifierAddress,
+    USDC,
+    25_000_000n,
+    NO_CONSTRAINT,
+    WEEK,
+    ref,
+  )
+).wait();
 ```
 
 For native currency, pass `ethers.ZeroAddress` for the token and provide `{ value: amount }`.
@@ -205,21 +220,21 @@ identity provider: it does not accept provider-specific account types (e.g. Priv
 these to the numeric IDs used in identity hashes, and `identityTypeName` gives the P2ID name of an
 ID. The type table is append-only.
 
-| `IdentityType.`       |  Id | Value            | Example                 | Lowercased |
-| --------------------- | --: | ---------------- | ----------------------- | :--------: |
-| `Email`               |   0 | address          | `you@example.com`       |    yes     |
-| `Phone`               |   1 | E.164 number     | `+15551234567`          |     no     |
-| `Google` (deprecated)              |   2 | email            | `you@gmail.com`         |    yes     |
-| `X` (alias `Twitter`) |   3 | username, no `@` | `jack`                  |    yes     |
-| `Discord`             |   4 | username + discriminator | `wumpus#0`       |    yes     |
-| `Github`              |   5 | username         | `octocat`               |    yes     |
-| `Linkedin` (deprecated)            |   6 | email            | `you@example.com`       |    yes     |
-| `Apple` (deprecated)               |   7 | email            | `you@icloud.com`        |    yes     |
-| `Telegram`            |   8 | username         | `durov`                 |    yes     |
-| `Tiktok`              |   9 | username         | `charlidamelio`         |    yes     |
-| `Instagram`           |  10 | username         | `instagram`             |    yes     |
-| `Farcaster`           |  11 | username         | `dwr`                   |    yes     |
-| `Wallet`              |  12 | address          | `0xA01b…0f98` or base58 | only `0x…` |
+| `IdentityType.`         |  Id | Value                    | Example                 | Lowercased |
+| ----------------------- | --: | ------------------------ | ----------------------- | :--------: |
+| `Email`                 |   0 | address                  | `you@example.com`       |    yes     |
+| `Phone`                 |   1 | E.164 number             | `+15551234567`          |     no     |
+| `Google` (deprecated)   |   2 | email                    | `you@gmail.com`         |    yes     |
+| `X` (alias `Twitter`)   |   3 | username, no `@`         | `jack`                  |    yes     |
+| `Discord`               |   4 | username + discriminator | `wumpus#0`              |    yes     |
+| `Github`                |   5 | username                 | `octocat`               |    yes     |
+| `Linkedin` (deprecated) |   6 | email                    | `you@example.com`       |    yes     |
+| `Apple` (deprecated)    |   7 | email                    | `you@icloud.com`        |    yes     |
+| `Telegram`              |   8 | username                 | `durov`                 |    yes     |
+| `Tiktok`                |   9 | username                 | `charlidamelio`         |    yes     |
+| `Instagram`             |  10 | username                 | `instagram`             |    yes     |
+| `Farcaster`             |  11 | username                 | `dwr`                   |    yes     |
+| `Wallet`                |  12 | address                  | `0xA01b…0f98` or base58 | only `0x…` |
 
 `Google` (2), `Linkedin` (6), and `Apple` (7) are deprecated. `identityHash`, `p2idAddress`,
 and `resolveIdentityType` reject their enum values and string names with an error directing
@@ -275,6 +290,95 @@ Pvium records a new address scheme when releasing a different factory/proxy depl
 scheme, pass its name, for example `scheme: 'pvium.vault.v1'`.
 See [P2ID.md](https://github.com/pvium/zkid/blob/main/P2ID.md) for the protocol specification.
 
+## Solana
+
+The same identity has a vault on Solana, derived from the same identity commitment. Import from
+`@pvium/p2id-core/solana`; every address is a base58 string, and the module has no dependency on
+`@solana/web3.js`, so it works with any client.
+
+```ts
+import { p2idAddress, IdentityType } from '@pvium/p2id-core/solana';
+
+const vault = p2idAddress({
+  identityType: IdentityType.Email,
+  identityValue: 'you@example.com',
+  environment: 'sandbox', // devnet; `production` (the default) is mainnet
+});
+```
+
+SOL or tokens sent straight to that address are swept to the owner once they claim; they have no
+refund path. Refundable payments go through the vault implementation program's `fund_sol` and
+`fund_token` instructions, which record a deposit with a refund window under a verifier.
+`fundAccounts` resolves every account those instructions take, and the package ships the Anchor
+IDLs, so with [`@coral-xyz/anchor`](https://www.npmjs.com/package/@coral-xyz/anchor):
+
+```ts
+import { Program, AnchorProvider, BN } from '@coral-xyz/anchor';
+import { PublicKey } from '@solana/web3.js';
+import {
+  identityHash,
+  fundAccounts,
+  p2idAddress,
+  IdentityType,
+} from '@pvium/p2id-core/solana';
+import vaultIdl from '@pvium/p2id-core/solana/idl/p2id_vault.json' with { type: 'json' };
+import routerIdl from '@pvium/p2id-core/solana/idl/p2id_router.json' with { type: 'json' };
+
+const provider = AnchorProvider.env();
+const id = identityHash(IdentityType.Email, 'you@example.com');
+const vault = p2idAddress({
+  identityType: IdentityType.Email,
+  identityValue: 'you@example.com',
+  environment: 'sandbox',
+});
+
+// The deposit id is the vault's next sequence number: 0 while the vault does not exist yet.
+const router = new Program(routerIdl as any, provider);
+const state = await router.account.vault.fetchNullable(new PublicKey(vault));
+const depositId = state ? state.depositSeq.toNumber() : 0;
+
+const { program, accounts } = fundAccounts({
+  identityHash: id,
+  depositId,
+  funder: provider.publicKey.toBase58(),
+  environment: 'sandbox',
+});
+const WEEK = 7 * 24 * 3600;
+const NO_CONSTRAINT = new Array(32).fill(0);
+const reference = new Array(32).fill(0); // application-defined, emitted in `Funded`
+await new Program({ ...(vaultIdl as any), address: program }, provider).methods
+  .fundSol(new BN(100_000_000), NO_CONSTRAINT, new BN(WEEK), null, reference) // 0.1 SOL
+  .accounts(accounts)
+  .rpc();
+```
+
+Pass `mint` (and `tokenProgram` for a Token-2022 mint) to `fundAccounts` for `fund_token`; the
+funder's and the vault's associated token accounts are included. The arguments mirror the EVM
+`fund`: `constraint`, `refund_window`, an optional `refunder` that may refund after the window and
+is paid, and an event-only `reference`. The deposit is funded under the verifier `fundAccounts`
+selects, the newest recorded for the environment (`p2idFundingVerifier`), or `verifierProgram`.
+Refunds are router instructions (`refund_sol` / `refund_token(id)`).
+
+```text
+identityHash = sha256("p2id.identity.v1" ‖ byte(typeId) ‖ normalize(value))   (same as EVM)
+factory      = PDA(["p2id.factory.v1", scheme, authority, paramsHash], router)
+vault        = PDA(["p2id.vault.v1", factory, identityHash],           router)
+deposit      = PDA(["p2id.deposit.v1", vault, depositId_le_u64],       router)
+```
+
+The factory address commits to its authority and to every parameter it was initialized with, as a
+CREATE2 address commits to constructor arguments, so a deployment is reproducible: `factoryAddress`
+derives it from `authority` and the parameters, and `solanaFactory` returns what the scheme records
+for an environment. A different factory, like a different EVM factory, is a separate set of vault
+addresses for the same identities; pass `factory` (and `policy` to `fundAccounts`) to derive
+against your own. Program ids are per environment (`solanaPrograms({ environment })`; the
+environment is part of their key derivation, so devnet and mainnet differ), and each environment
+has its own factory because its verifier keys differ. Every derivation defaults to `production`;
+pass `environment: 'sandbox'` on devnet. `depositAddress`, `vaultMintAddress`,
+`verifierConfigAddress` and `associatedTokenAddress` give the remaining accounts a client reads,
+`constraintMessage` is what a constraint signer signs, and `findProgramAddress` is the general
+derivation for anything else.
+
 ## Solidity
 
 The package includes Solidity interfaces and contract sources for on-chain identity verification.
@@ -282,8 +386,8 @@ Compute `identityHash` off chain and pass it to `verifyIdentity` to keep the raw
 value out of the call's arguments:
 
 ```solidity
-import {IPviumIdentity} from "@pvium/p2id-core/contracts/interfaces/IPviumIdentity.sol";
-import {P2IDHash} from "@pvium/p2id-core/contracts/lib/P2IDHash.sol";
+import {IPviumIdentity} from "@pvium/p2id-core/ethereum/interfaces/IPviumIdentity.sol";
+import {P2IDHash} from "@pvium/p2id-core/ethereum/lib/P2IDHash.sol";
 
 contract PayByEmail {
     IPviumIdentity public immutable pvium;
@@ -323,13 +427,13 @@ hashing a non-EVM identifier does not enable an EVM vault to transfer assets to 
 
 ## Exports
 
-| Export                                                                             | Purpose                                                                                        |
-| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `p2idAddress(input)`                                                               | Derive a vault address from `{ identityType, identityValue, environment?, scheme?, factory? }` |
-| `p2idAddressForHash(hash, opts?)`                                                  | Derive a vault address from an identity hash                                                   |
-| `identityHash(type, value, scheme?)`                                               | Compute the identity commitment used as the vault salt                                         |
-| `P2ID_SCHEME`, `P2ID_SCHEMES`, `p2idScheme(name?)`                                 | Read address-scheme constants                                                                  |
-| `IdentityType`, `IdentityTypeName`, `IDENTITY_TYPE_BY_NAME`, `resolveIdentityType` | Identity type IDs and name mappings (including reserved deprecated types)                                                            |
-| `isDeprecatedIdentityType(type)` | Check whether a type is deprecated for new identity generation |
-| `completeIdentityValue`, `normalizeIdentityValue`, `isCaseInsensitive`, `HASH_PREFIX`                       | Identity normalisation rules and hash prefix                                                   |
-| `checksumAddress`, `toHex`                                                         | Address checksum and hexadecimal encoding                                                      |
+| Export                                                                                | Purpose                                                                                        |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `p2idAddress(input)`                                                                  | Derive a vault address from `{ identityType, identityValue, environment?, scheme?, factory? }` |
+| `p2idAddressForHash(hash, opts?)`                                                     | Derive a vault address from an identity hash                                                   |
+| `identityHash(type, value, scheme?)`                                                  | Compute the identity commitment used as the vault salt                                         |
+| `P2ID_SCHEME`, `P2ID_SCHEMES`, `p2idScheme(name?)`                                    | Read address-scheme constants                                                                  |
+| `IdentityType`, `IdentityTypeName`, `IDENTITY_TYPE_BY_NAME`, `resolveIdentityType`    | Identity type IDs and name mappings (including reserved deprecated types)                      |
+| `isDeprecatedIdentityType(type)`                                                      | Check whether a type is deprecated for new identity generation                                 |
+| `completeIdentityValue`, `normalizeIdentityValue`, `isCaseInsensitive`, `HASH_PREFIX` | Identity normalisation rules and hash prefix                                                   |
+| `checksumAddress`, `toHex`                                                            | Address checksum and hexadecimal encoding                                                      |

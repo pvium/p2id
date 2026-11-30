@@ -1,0 +1,43 @@
+[toolchain]
+anchor_version = "1.1.2"
+solana_version = "3.1.10"
+package_manager = "yarn"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+p2id_policy = "6kABDmgwKTZ9m6DgCNte91cXnZmaTPQF3PSiYu1K9Nur"
+p2id_router = "6H6C79DN1nFPkpt3ZobzrzHqvyLTk8qNFs7GMM11mAMu"
+p2id_solana_verifier = "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2"
+p2id_vault = "7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr"
+test_hook = "ETVm4N6WjGkF8NVT8NYJvY54zKqaNuR1EPupuYrJvSV9"
+test_verifier = "CBpmjvYYEQnMkp6HeQxG5GdJXDXkZHmqb6MRFZEQpnsg"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "yarn run test"
+
+# Load the programs with the provider wallet as upgrade authority (a genesis-loaded program has an
+# unusable authority nobody can burn); the suite then finalizes the ones the factory references, as a
+# real deployment must before `initialize_factory` / `register_implementation` / `activate_verifier`.
+[test]
+upgradeable = true
+
+[hooks]
+
+[programs.devnet]
+p2id_router = "6H6C79DN1nFPkpt3ZobzrzHqvyLTk8qNFs7GMM11mAMu"
+p2id_policy = "6kABDmgwKTZ9m6DgCNte91cXnZmaTPQF3PSiYu1K9Nur"
+p2id_vault = "7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr"
+p2id_solana_verifier = "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2"
+
+[programs.mainnet]
+p2id_router = "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84"
+p2id_policy = "3sxHpa5bnZpTajnbaqwUM2VN2K3wzEC9cSyqKjQ7SNmy"
+p2id_vault = "Cp9tjetuYt9yJokxjBUWXtMDwPXQNmCnyaqWVn22BZ4p"
+p2id_solana_verifier = "CfQ2XeoVHLdTZb8HLewMmrrNKq4wXnZVw1A6WpWCj66W"

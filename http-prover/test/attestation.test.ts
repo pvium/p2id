@@ -25,6 +25,8 @@ test('bad requests fail fast without proving', async () => {
     await assert.rejects(() => service.generate({ identityType: 'email', identityValue: 'x', jwt: 'not.a.jwt.at.all', wallet: WALLET }), InputError);
     await assert.rejects(() => service.generate({ identityType: 'nope' as never, identityValue: 'x', jwt, wallet: WALLET }), InputError);
     await assert.rejects(() => service.generate({ identityType: 'email', identityValue: 'other@privy.io', jwt, wallet: WALLET }), InputError);
+    assert.throws(() => service.validateRequest({ identityType: 'email', identityValue: 'x', jwt, network: 'polygon' as never }), InputError);
+    assert.doesNotThrow(() => service.validateRequest({ identityType: 'email', identityValue: 'x', jwt, network: 'SOLANA' }));
   } finally {
     await service.close();
   }
@@ -113,6 +115,8 @@ test('generates an attestation the SDK verifies', { skip: !canProve && 'bb / cir
   assert.equal(a.issuedAt, 1789240094);
   assert.equal(a.wallet, WALLET);
   assert.equal(a.circuitVersion, SERVED_VERSION);
+  assert.equal(a.network, 'ethereum');
+  assert.equal(a.publicWitness, undefined);
   assert.match(a.vkHash, /^0x[0-9a-f]{64}$/);
   assert.equal(Buffer.from(a.publicInputs, 'base64').length, 11 * 32);
 
@@ -122,13 +126,13 @@ test('generates an attestation the SDK verifies', { skip: !canProve && 'bb / cir
       attestation: { proof: a.proof, publicInputs: a.publicInputs, wallet: a.wallet! },
       signer: readFileSync(pemFile, 'utf8'), identityType: 'email', identityValue: 'TEST-9988@privy.io',
     });
-    assert.deepEqual(ok, { valid: true, wallet: WALLET, issuedAt: 1789240094, circuitVersion: SERVED_VERSION });
+    assert.deepEqual(ok, { valid: true, wallet: WALLET, issuedAt: 1789240094, circuitVersion: SERVED_VERSION, network: 'ethereum' });
     // As a caller would pass it: with the prover's circuitVersion and vkHash selecting the key.
     const withMeta = await verifyIdentity({
       attestation: { proof: a.proof, publicInputs: a.publicInputs, wallet: a.wallet!, circuitVersion: a.circuitVersion, vkHash: a.vkHash },
       signer: readFileSync(pemFile, 'utf8'), identityType: 'email', identityValue: 'test-9988@privy.io',
     });
-    assert.deepEqual(withMeta, { valid: true, wallet: WALLET, issuedAt: 1789240094, circuitVersion: SERVED_VERSION });
+    assert.deepEqual(withMeta, { valid: true, wallet: WALLET, issuedAt: 1789240094, circuitVersion: SERVED_VERSION, network: 'ethereum' });
     const wrong = await verifyIdentity({
       attestation: { proof: a.proof, publicInputs: a.publicInputs, wallet: '0x899BA183F2c55BF9C627D9Af2984fbdED2E64311' },
       signer: readFileSync(pemFile, 'utf8'), identityType: 'email', identityValue: 'test-9988@privy.io',
