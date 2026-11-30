@@ -1,0 +1,7 @@
+{
+  "circuitVersion": 2,
+  "environment": "sandbox",
+  "vkSha256": "0xe608612d83f1a9d68b67a06a15da20a512ffaabef07129488096985ddccf27b6",
+  "zkVerifier": "47XJoTgqXW2QP2zyFYnitcZnDiJVas7wiWCuAzLUKejv",
+  "notes": "Sunspot verifying key of the sandbox trusted setup for circuit version 2; zkVerifier is the Solana program built from it."
+}

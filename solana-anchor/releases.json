@@ -1,0 +1,84 @@
+{
+  "scheme": "pvium.vault.v1",
+  "stackCircuit": 2,
+  "policyFeeBps": 0,
+  "programs": {
+    "router": "p2id_router",
+    "policy": "p2id_policy",
+    "implementation": "p2id_vault"
+  },
+  "circuits": {
+    "2": {
+      "verifierProgram": "p2id_solana_verifier",
+      "programKeyReleases": {
+        "verifier": 2,
+        "zkVerifier": 2
+      },
+      "build": {
+        "frozenAt": "2026-11-28",
+        "circuitSourceCommit": "de80df0",
+        "nargo": "1.0.0-beta.22",
+        "acirHash": "5734078211215968364",
+        "acirSha256": "0xd7fc826a7bca8e3b0f0409861ffb91f6f2a305539086c730d41326a9e4afcef2",
+        "sunspotCommit": "0a9f7d01070cfb8b34cbfa77e4782e18adacc096",
+        "trustedSetupCommit": "c31d1ff5970fe3fdcdc896056c7fe53fdbad0a1f",
+        "gnark": "v0.16.4",
+        "gnarkCrypto": "v0.21.1-0.20260913224755-1409fe592052",
+        "go": "1.26.8",
+        "gnarkSolanaVerifierLib": "2.0.0",
+        "constraints": 6364853,
+        "ccsSha256": "0x3cb84d345426f67ec493023530c26678600f8de98ca9bb75f091a118f6c37604",
+        "notes": "The constraint system every key set of this circuit version is generated from: the pinned ACIR compiled by Sunspot at these tool versions (gnark 0.16.4 closes GHSA-7fx8-hmgc-82jp; gnark 0.14 keys are void). Deterministic: `sunspot compile` of this ACIR with these versions reproduces ccsSha256. A different ccsSha256 is a different circuit for Groth16 purposes and needs new keys, a new program and, for production, a new ceremony."
+      },
+      "zkVerifier": {
+        "sandbox": {
+          "vkHash": "0xe608612d83f1a9d68b67a06a15da20a512ffaabef07129488096985ddccf27b6",
+          "vk": "../circuit/target/sunspot/sandbox/pvium_identity.vk",
+          "so": "../circuit/target/sunspot/sandbox/pvium_identity.so",
+          "keypair": "../circuit/target/sunspot/sandbox/pvium_identity-keypair.json",
+          "soSha256": "0xcb942de422f14fe8ddf6b0fc282d4e287198b4fe8716edb6555fbe4bc152b655",
+          "pkSha256": "0xf383fd5486c15888de0f1be7819b8705940f195c03cb66fb442655286d6afbd0"
+        },
+        "production": {
+          "vkHash": "0x1c1d8c941d907f88cf7f728d6a54e9aeb3c2a1fd818c1a9c04b9cf9f73595677",
+          "vk": "../circuit/target/sunspot/production/pvium_identity.vk",
+          "so": "../circuit/target/sunspot/production/pvium_identity.so",
+          "keypair": "../circuit/target/sunspot/production/pvium_identity-keypair.json",
+          "pkSha256": "0xaa7a12e9fb4b1b692e93c5ecb6cd75f7506261208267cfe5d4dbc851ce34a422",
+          "soSha256": "0xc562fd6935f509ff4201b33b836f896d261f64b8079b6e58755261d4cbcf5a46",
+          "ceremony": {
+            "transcript": "../circuit/target/sunspot/production/ceremony/transcript.json",
+            "transcriptSha256": "0x07cf442c28f1d0bbdbecf59073e2dd5f4a30689c45bbd836348a286773875cd4",
+            "phase1": "Perpetual Powers of Tau round 80, ppot_0080_23.ptau (power 23)",
+            "contributions": 3,
+            "finishedAt": "2026-11-29",
+            "notes": "Keys extracted by sunspot-ceremony.sh finish from the verified contribution chain over ccsSha256 (see build); publish the ceremony directory so anyone can rerun verify and finish and obtain the same keys."
+          }
+        }
+      }
+    }
+  },
+  "environments": {
+    "sandbox": {
+      "alphaAttester": null,
+      "constraintSigners": [],
+      "retiredConstraintSigners": []
+    },
+    "production": {
+      "alphaAttester": "GJn46ygTWUH64TBn6GaLc3L57irv27wwBq7BoW2MkFTk",
+      "constraintSigners": [
+        "GJn46ygTWUH64TBn6GaLc3L57irv27wwBq7BoW2MkFTk"
+      ],
+      "retiredConstraintSigners": []
+    }
+  },
+  "notes": "What the Solana stack of each address scheme is built from, so any checkout reproduces the deployed addresses. stackCircuit: the circuit version whose verifier the scheme's factory was initialized with (its first default verifier); it is part of the factory PDA and never changes. policyFeeBps: the rate of the policy PDA the factory was initialized with (a seed of that PDA; a new rate is a new policy, proposed and activated behind notice). programs: the crate of each program (its id is target/deploy/<crate>-keypair.json, which must match the declare_id! in its source). circuits: one entry per circuit version: the verifier crate built in front of the Sunspot program (P2ID_ZK_VERIFIER=<zk program id> anchor build -p <crate>) and, per environment, the Sunspot artifacts circuit/scripts/sunspot-build.sh <environment> produces (paths relative to solana-anchor/; SOL_VK_FILE / SOL_ZK_VERIFIER_SO / SOL_ZK_VERIFIER_KEYPAIR override them) with the sha256 of the verifying key (null until built; part of the factory PDA for the stack circuit). Sandbox keys come from Sunspot's single-party setup, production keys from the phase-2 ceremony (circuit/scripts/sunspot-ceremony.sh), so the two environments run different Sunspot programs. A released program is never rebuilt under its id: a new circuit version is a new verifier crate with its own keypair and a new entry here. environments: authority-managed settings every cluster of an environment should have now, where they differ from what the stack was initialized with (the initial values are part of the factory PDA and stay in solana-anchor/.env): the factory alpha attester, the constraint signers the default verifier should accept, and signers to remove. The deploy script turns any difference on a cluster into authority transactions. Optional deterministic identities: setting SOL_PROGRAM_MASTER_SEED_SANDBOX/PROD enables SLIP-0010 Ed25519 derivation version 1 at m/44h/501h/7472h/environmenth/roleh/releaseh (h means hardened). programKeyDerivation.releases pins router/policy/implementation releases; circuits[N].programKeyReleases pins verifier/zkVerifier releases. Indices and shipped release entries are immutable. Unset seeds retain legacy file-based identities.",
+  "programKeyDerivation": {
+    "version": 1,
+    "releases": {
+      "router": 1,
+      "policy": 1,
+      "implementation": 1
+    }
+  }
+}

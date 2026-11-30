@@ -13,8 +13,90 @@
         "optimizerRuns": 200,
         "evmVersion": "paris",
         "bytecodeHash": "none"
+      },
+      "verifiers": {
+        "production": {
+          "1": "0x310020527Bc13a765F85976217A34c394bF2F1f2",
+          "2": "0x08766Fb58780AF3C6b6747AbbB8EeD87dC9FbaA1"
+        },
+        "sandbox": {
+          "1": "0x2BF1c5Addbf202dB65779829Bb9deC183409ec48",
+          "2": "0xBAd220346ba9800627f83009234F955eB1738110"
+        }
+      },
+      "solana": {
+        "programs": {
+          "production": {
+            "router": "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84",
+            "policy": "3sxHpa5bnZpTajnbaqwUM2VN2K3wzEC9cSyqKjQ7SNmy",
+            "implementation": "Cp9tjetuYt9yJokxjBUWXtMDwPXQNmCnyaqWVn22BZ4p"
+          },
+          "sandbox": {
+            "router": "6H6C79DN1nFPkpt3ZobzrzHqvyLTk8qNFs7GMM11mAMu",
+            "policy": "6kABDmgwKTZ9m6DgCNte91cXnZmaTPQF3PSiYu1K9Nur",
+            "implementation": "7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr"
+          }
+        },
+        "factories": {
+          "production": {
+            "address": "Gx9cWcEvFPLwEcyrxDVyVMdih9hF8C8Vi4AVEnVknaWs",
+            "authority": "F2LmJLAtqYvp1aJHKtX7MpcVb8oy4tngY1RHaBJQXEKq",
+            "paramsHash": "0xd56ad93b5665c7ad93a96cb899073691627710e11dafe7f56699a727182ed90b",
+            "policyFeeBps": 0,
+            "params": {
+              "signerKeys": [
+                "0x95b9d9d18fbed9f5c3b8aab466271793539be2cbc86a7090dd92f4df600850de3acff34d3319d44a03afdd818474d3551e2b37ee2ff029ceac1ee74924eeb813",
+                "0xf638cd1c8ae040434c3325c1fdfb4d313496b9e4d266017266c803c4e474cada93d01d1f671d945cd44a46142a5c35e9b06c27bdac8d65d77c6996112509d029"
+              ],
+              "defaultVerifier": "CfQ2XeoVHLdTZb8HLewMmrrNKq4wXnZVw1A6WpWCj66W",
+              "policy": "HrZfaLuRQ8tm9iTcgvMCv8cNJRPdrXQmGy1oXASAiVzQ",
+              "defaultImplementation": "Cp9tjetuYt9yJokxjBUWXtMDwPXQNmCnyaqWVn22BZ4p",
+              "alphaAttester": "GJn46ygTWUH64TBn6GaLc3L57irv27wwBq7BoW2MkFTk",
+              "circuitVersion": 2,
+              "vkHash": "0x1c1d8c941d907f88cf7f728d6a54e9aeb3c2a1fd818c1a9c04b9cf9f73595677",
+              "minRefundWindow": 86400,
+              "maxRefundWindow": 7776000
+            }
+          },
+          "sandbox": {
+            "address": "APiYg1LiaY3Ue3Pr8XHZGoVLYTStzmmkSkepWZ6ey9n8",
+            "authority": "8zZcR2CeWNH1pmmVAFfjL4hdSM6X6ugSQaEBstjtH4yU",
+            "paramsHash": "0xfbb432774a38be1190f3780d257d2559bac2683a28655b972ff57a6d5de86c9a",
+            "policyFeeBps": 0,
+            "params": {
+              "signerKeys": [
+                "0x487140ed4fa91d71559b5e015286c9b76c270883f59a5ae9febac9b291584cd1d4cf5625205d28cbe6c8108a695929208c08f3bdc7790ab7023abe17dcdefc04",
+                "0x84e87db1d90fb3ef5079e6fbe8a50e8f2aee7f8ad66c13b837cc93e016e2b9aa27a0949bf003bb64d5a622a05737d2547efa8980267daf35cc75276cb30c9de5"
+              ],
+              "defaultVerifier": "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2",
+              "policy": "9aq8HoqMmH72eSfGSgquGda8moTqinbRuxgQZH5RQX34",
+              "defaultImplementation": "7TExBifS2846TvPGSeAzR6XseXxs1D3YXkHaourqcxTr",
+              "alphaAttester": "8zZcR2CeWNH1pmmVAFfjL4hdSM6X6ugSQaEBstjtH4yU",
+              "circuitVersion": 2,
+              "vkHash": "0xe608612d83f1a9d68b67a06a15da20a512ffaabef07129488096985ddccf27b6",
+              "minRefundWindow": 86400,
+              "maxRefundWindow": 7776000
+            }
+          }
+        },
+        "verifiers": {
+          "production": {
+            "2": {
+              "program": "CfQ2XeoVHLdTZb8HLewMmrrNKq4wXnZVw1A6WpWCj66W",
+              "zkVerifier": "FUCV8fRbhiXF9XVp69FuFExiFK1xEZuv7xvfgW4sA7hp",
+              "vkHash": "0x1c1d8c941d907f88cf7f728d6a54e9aeb3c2a1fd818c1a9c04b9cf9f73595677"
+            }
+          },
+          "sandbox": {
+            "2": {
+              "program": "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2",
+              "zkVerifier": "47XJoTgqXW2QP2zyFYnitcZnDiJVas7wiWCuAzLUKejv",
+              "vkHash": "0xe608612d83f1a9d68b67a06a15da20a512ffaabef07129488096985ddccf27b6"
+            }
+          }
+        }
       }
     }
   },
-  "notes": "One entry per P2ID address scheme, keyed by its salt name (pvium.vault.v1; a later stack gets its own, e.g. pvium.vault.v2). A scheme fixes every address: p2id = CREATE2(factory, identityHash, vaultInitCodeHash), with identityHash computed under identityDomain. Each Pvium environment is a separate stack with its own factory: `production` (mainnets) and `sandbox` (testnets); within an environment the factory has one address on every chain. The scheme domain is also the factory's namespace (nsHash = keccak256(domain)) and the deterministic-deployment salt. Entries are history: once a production factory is recorded the entry is frozen, and a vault change means adding a new entry and moving `current`; older schemes stay derivable forever. A sandbox factory never freezes anything: while production is null, `node scripts/embed-p2id.mjs --update` refreshes vaultInitCodeHash from the Hardhat artifact and the sandbox factory is re-predicted."
+  "notes": "One entry per P2ID address scheme, keyed by its salt name (pvium.vault.v1; a later stack gets its own, e.g. pvium.vault.v2). A scheme fixes every address: p2id = CREATE2(factory, identityHash, vaultInitCodeHash), with identityHash computed under identityDomain. Each Pvium environment is a separate stack with its own factory: `production` (mainnets) and `sandbox` (testnets); within an environment the factory has one address on every chain. The scheme domain is also the factory's namespace (nsHash = keccak256(domain)) and the deterministic-deployment salt. Entries are history: once a production factory is recorded the entry is frozen, and a vault change means adding a new entry and moving `current`; older schemes stay derivable forever. A sandbox factory never freezes anything: while production is null, `node scripts/embed-p2id.mjs --update` refreshes vaultInitCodeHash from the Hardhat artifact and the sandbox factory is re-predicted. `verifiers` lists, per environment, the approved verifier of each circuit version (keyed by circuitVersion); the newest is what new payments fund under (fundWith). Verifiers are added when the policy approves them and are never removed, so older deposits stay claimable with their own verifier. `solana` is the scheme's Solana stack: the program ids (one per program on every cluster), per environment the factory as recorded from its deployment (address, authority and the parameters its address commits to, reproducible from them; null until recorded) and the verifier program of each circuit version with the zk program behind it and its vk hash (keys differ per environment on Solana, so each environment has its own). `node scripts/embed-p2id.mjs --update` fills these from solana-anchor/deployments; a recorded production factory freezes the entry like the EVM one."
 }

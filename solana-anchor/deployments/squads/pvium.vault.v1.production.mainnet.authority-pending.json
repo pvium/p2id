@@ -1,0 +1,55 @@
+{
+  "authority": "F2LmJLAtqYvp1aJHKtX7MpcVb8oy4tngY1RHaBJQXEKq",
+  "cluster": "mainnet",
+  "instructions": [
+    {
+      "label": "bind-policy",
+      "programId": "3sxHpa5bnZpTajnbaqwUM2VN2K3wzEC9cSyqKjQ7SNmy",
+      "accounts": [
+        {
+          "pubkey": "HrZfaLuRQ8tm9iTcgvMCv8cNJRPdrXQmGy1oXASAiVzQ",
+          "isSigner": false,
+          "isWritable": true
+        },
+        {
+          "pubkey": "F2LmJLAtqYvp1aJHKtX7MpcVb8oy4tngY1RHaBJQXEKq",
+          "isSigner": true,
+          "isWritable": false
+        },
+        {
+          "pubkey": "Gx9cWcEvFPLwEcyrxDVyVMdih9hF8C8Vi4AVEnVknaWs",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "data": "LlBpit5sT+Q="
+    },
+    {
+      "label": "add-constraint-signer-GJn46ygT",
+      "programId": "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84",
+      "accounts": [
+        {
+          "pubkey": "Gx9cWcEvFPLwEcyrxDVyVMdih9hF8C8Vi4AVEnVknaWs",
+          "isSigner": false,
+          "isWritable": true
+        },
+        {
+          "pubkey": "3By4xH2tk7pWPJxFrbgZ4YU8wJ9X9hUPFgEAcfyxCu5h",
+          "isSigner": false,
+          "isWritable": true
+        },
+        {
+          "pubkey": "F2LmJLAtqYvp1aJHKtX7MpcVb8oy4tngY1RHaBJQXEKq",
+          "isSigner": true,
+          "isWritable": false
+        },
+        {
+          "pubkey": "SysvarC1ock11111111111111111111111111111111",
+          "isSigner": false,
+          "isWritable": false
+        }
+      ],
+      "data": "TXFidsMnUzTjbR6rkuYQSyFyXEFp36lo/Lf68/JDz2zpGcDR/G4L3wE="
+    }
+  ]
+}

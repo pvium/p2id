@@ -1,0 +1,68 @@
+{
+  "scheme": "pvium.vault.v1",
+  "environment": "production",
+  "cluster": "mainnet",
+  "privyJwks": ".env PRIVY_SIGNER_KEYS_PROD",
+  "privyKeys": [
+    {
+      "kid": "gtxaE3pGoA51jLX-_Oeo75Zif0R3k-tBo7NsQpAy4RI",
+      "x": "0x95b9d9d18fbed9f5c3b8aab466271793539be2cbc86a7090dd92f4df600850de",
+      "y": "0x3acff34d3319d44a03afdd818474d3551e2b37ee2ff029ceac1ee74924eeb813"
+    },
+    {
+      "kid": "w43bEjqKgP4wGge2dXiLR18B83IgjT4rAjjDcXXd7E0",
+      "x": "0xf638cd1c8ae040434c3325c1fdfb4d313496b9e4d266017266c803c4e474cada",
+      "y": "0x93d01d1f671d945cd44a46142a5c35e9b06c27bdac8d65d77c6996112509d029"
+    }
+  ],
+  "config": {
+    "authority": "F2LmJLAtqYvp1aJHKtX7MpcVb8oy4tngY1RHaBJQXEKq",
+    "alphaAttester": "GJn46ygTWUH64TBn6GaLc3L57irv27wwBq7BoW2MkFTk",
+    "circuitVersion": 2,
+    "vkHash": "0x1c1d8c941d907f88cf7f728d6a54e9aeb3c2a1fd818c1a9c04b9cf9f73595677",
+    "policyFeeBps": 0,
+    "minRefundWindow": 86400,
+    "maxRefundWindow": 7776000
+  },
+  "programs": {
+    "router": "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84",
+    "policy": "3sxHpa5bnZpTajnbaqwUM2VN2K3wzEC9cSyqKjQ7SNmy",
+    "implementation": "Cp9tjetuYt9yJokxjBUWXtMDwPXQNmCnyaqWVn22BZ4p",
+    "verifier": "CfQ2XeoVHLdTZb8HLewMmrrNKq4wXnZVw1A6WpWCj66W",
+    "zkVerifier": "FUCV8fRbhiXF9XVp69FuFExiFK1xEZuv7xvfgW4sA7hp"
+  },
+  "paramsHash": "0xd56ad93b5665c7ad93a96cb899073691627710e11dafe7f56699a727182ed90b",
+  "factory": "Gx9cWcEvFPLwEcyrxDVyVMdih9hF8C8Vi4AVEnVknaWs",
+  "verifierConfig": "3By4xH2tk7pWPJxFrbgZ4YU8wJ9X9hUPFgEAcfyxCu5h",
+  "policyPda": "HrZfaLuRQ8tm9iTcgvMCv8cNJRPdrXQmGy1oXASAiVzQ",
+  "implAuthority": "CPsfKACWk2VaLUyqxqvwtuR1ybCy3qwzCYmq1AN9Zqu3",
+  "status": {
+    "checkedAt": "2026-11-30T04:14:24.807Z",
+    "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+    "zkVerifier": "immutable",
+    "zkVerifierUpgradeAuthority": null,
+    "verifier": "immutable",
+    "verifierUpgradeAuthority": null,
+    "policyProgram": "immutable",
+    "policyProgramUpgradeAuthority": null,
+    "router": "immutable",
+    "routerUpgradeAuthority": null,
+    "implementation": "immutable",
+    "implementationUpgradeAuthority": null,
+    "factoryAuthority": "F2LmJLAtqYvp1aJHKtX7MpcVb8oy4tngY1RHaBJQXEKq",
+    "alphaAttester": "GJn46ygTWUH64TBn6GaLc3L57irv27wwBq7BoW2MkFTk",
+    "alphaEpoch": 0,
+    "defaultVerifier": "CfQ2XeoVHLdTZb8HLewMmrrNKq4wXnZVw1A6WpWCj66W",
+    "implementations": [
+      "Cp9tjetuYt9yJokxjBUWXtMDwPXQNmCnyaqWVn22BZ4p"
+    ],
+    "verifierAllowed": true,
+    "verifierAlpha": true,
+    "keySetRevision": 0,
+    "constraintSigners": [
+      "GJn46ygTWUH64TBn6GaLc3L57irv27wwBq7BoW2MkFTk"
+    ],
+    "policyBound": true,
+    "pendingAuthorityInstructions": 0
+  }
+}
