@@ -11,6 +11,7 @@ on:
       - 'ethereum/**'
       - 'http-prover/**'
       - 'sdks/node/**'
+      - 'solana-anchor/deployments/**'
       - '.github/workflows/ci.yml'
   pull_request:
     paths:
@@ -18,6 +19,7 @@ on:
       - 'ethereum/**'
       - 'http-prover/**'
       - 'sdks/node/**'
+      - 'solana-anchor/deployments/**'
       - '.github/workflows/ci.yml'
 
 # Pull requests from forks get no secrets; nothing here needs any.
@@ -51,11 +53,12 @@ jobs:
             contracts:
               - *workflow
               - 'ethereum/**'
-            # p2id-core ships ethereum/src at build time (sync-contracts.sh).
+            # p2id-core ships ethereum/src and embeds solana-anchor/deployments at build time.
             sdk:
               - *workflow
               - 'sdks/node/**'
               - 'ethereum/src/**'
+              - 'solana-anchor/deployments/**'
             circuit:
               - *workflow
               - 'circuit/**'
@@ -66,7 +69,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.contracts == 'true'
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: contracts } }
+    defaults: { run: { working-directory: ethereum } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
