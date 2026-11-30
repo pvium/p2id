@@ -37,7 +37,7 @@
   "policyPda": "HrZfaLuRQ8tm9iTcgvMCv8cNJRPdrXQmGy1oXASAiVzQ",
   "implAuthority": "CPsfKACWk2VaLUyqxqvwtuR1ybCy3qwzCYmq1AN9Zqu3",
   "status": {
-    "checkedAt": "2026-11-30T03:38:02.275Z",
+    "checkedAt": "2026-11-30T04:14:24.807Z",
     "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
     "zkVerifier": "immutable",
     "zkVerifierUpgradeAuthority": null,
@@ -59,8 +59,10 @@
     "verifierAllowed": true,
     "verifierAlpha": true,
     "keySetRevision": 0,
-    "constraintSigners": [],
-    "policyBound": false,
-    "pendingAuthorityInstructions": 2
+    "constraintSigners": [
+      "GJn46ygTWUH64TBn6GaLc3L57irv27wwBq7BoW2MkFTk"
+    ],
+    "policyBound": true,
+    "pendingAuthorityInstructions": 0
   }
 }

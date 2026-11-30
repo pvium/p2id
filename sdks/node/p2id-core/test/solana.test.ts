@@ -21,6 +21,8 @@ const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const POLICY = 'PHBT6UoVnwSnzeqJjR3fnZ4sWxRNDRr8A4VYAd5Ky53';
 const FACTORY = '7v4TqaXZuQZpaQz6QUrzobnLcU1ZcZ7AakhrD7evCthg';
 const VAULT = 'GXMwC9Lqtk2scoBxuD2Cgo97EESykv6NqcWstmsCF6Cs';
+// Synthetic vectors derive under the sandbox programs; every derivation defaults to production otherwise.
+const SB = { environment: 'sandbox' as const };
 const PARAMS = {
   signerKeys: [PRIVY_KEY] as const, defaultVerifier: VERIFIER, policy: POLICY, defaultImplementation: PROGRAMS.implementation,
   alphaAttester: ATTESTER, circuitVersion: 2, vkHash: VK_HASH as `0x${string}`, minRefundWindow: 3600, maxRefundWindow: 31536000,
@@ -42,12 +44,12 @@ test('program-derived addresses match the runtime', () => {
 });
 
 test('the scheme records the program ids and the sandbox factory deployed on devnet', () => {
-  assert.deepEqual(solanaPrograms(), PROGRAMS);
+  assert.deepEqual(solanaPrograms(SB), PROGRAMS);
   const recorded = solanaFactory({ environment: 'sandbox' })!;
   assert.equal(recorded.address, 'APiYg1LiaY3Ue3Pr8XHZGoVLYTStzmmkSkepWZ6ey9n8');
   assert.equal(recorded.paramsHash, '0xfbb432774a38be1190f3780d257d2559bac2683a28655b972ff57a6d5de86c9a');
-  assert.equal(factoryAddress({ authority: recorded.authority, params: recorded.params }).address, recorded.address);
-  assert.equal(policyAddress({ authority: recorded.authority, feeBps: recorded.policyFeeBps }), '9aq8HoqMmH72eSfGSgquGda8moTqinbRuxgQZH5RQX34');
+  assert.equal(factoryAddress({ ...SB, authority: recorded.authority, params: recorded.params }).address, recorded.address);
+  assert.equal(policyAddress({ ...SB, authority: recorded.authority, feeBps: recorded.policyFeeBps }), '9aq8HoqMmH72eSfGSgquGda8moTqinbRuxgQZH5RQX34');
   assert.equal(verifierConfigAddress(VERIFIER, { environment: 'sandbox' }), '4WeKNeWCoUGefw24WSGYkm4Va7jNw4VHC1vRu9fAE2GR');
   assert.deepEqual(p2idFundingVerifier({ environment: 'sandbox' }), {
     circuitVersion: 2,
@@ -63,47 +65,74 @@ test('the scheme records the program ids and the sandbox factory deployed on dev
   const SANDBOX_VAULT = 'AeSkWRjxmujeAfpyCd8ji7S15emvZRfNyUUXZp5e4Sb5';
   assert.equal(p2idAddress({ identityType: IdentityType.Email, identityValue: 'test-9988@privy.io', environment: 'sandbox' }), SANDBOX_VAULT);
   assert.equal(p2idAddressForHash(EMAIL_COMMITMENT, { environment: 'sandbox' }), SANDBOX_VAULT);
-  assert.equal(p2idAddressForHash(EMAIL_COMMITMENT, { factory: SANDBOX_FACTORY }), SANDBOX_VAULT);
-  assert.throws(() => p2idAddressForHash(EMAIL_COMMITMENT, { environment: 'production' }), /no production Solana factory/);
+  assert.equal(p2idAddressForHash(EMAIL_COMMITMENT, { ...SB, factory: SANDBOX_FACTORY }), SANDBOX_VAULT);
   assert.throws(() => p2idAddressForHash(EMAIL_COMMITMENT, { environment: 'devnet' as never }), /unknown environment/);
 });
 
+test('the scheme records the production stack deployed on mainnet, with its own program ids', () => {
+  // solana-anchor/deployments/pvium.vault.v1.production.mainnet.json; PDAs computed with web3.js.
+  const PROD = { router: '9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84', policy: '3sxHpa5bnZpTajnbaqwUM2VN2K3wzEC9cSyqKjQ7SNmy', implementation: 'Cp9tjetuYt9yJokxjBUWXtMDwPXQNmCnyaqWVn22BZ4p' };
+  const PROD_VERIFIER = 'CfQ2XeoVHLdTZb8HLewMmrrNKq4wXnZVw1A6WpWCj66W';
+  const PROD_FACTORY = 'Gx9cWcEvFPLwEcyrxDVyVMdih9hF8C8Vi4AVEnVknaWs';
+  assert.deepEqual(solanaPrograms(), PROD);
+  assert.deepEqual(solanaPrograms({ environment: 'production' }), PROD);
+  assert.notDeepEqual(solanaPrograms({ environment: 'sandbox' }), PROD);
+  const recorded = solanaFactory({ environment: 'production' })!;
+  assert.equal(recorded.address, PROD_FACTORY);
+  assert.equal(recorded.authority, 'F2LmJLAtqYvp1aJHKtX7MpcVb8oy4tngY1RHaBJQXEKq');
+  assert.equal(recorded.paramsHash, '0xd56ad93b5665c7ad93a96cb899073691627710e11dafe7f56699a727182ed90b');
+  assert.equal(factoryAddress({ authority: recorded.authority, params: recorded.params }).address, PROD_FACTORY);
+  assert.equal(policyAddress({ authority: recorded.authority, feeBps: recorded.policyFeeBps }), 'HrZfaLuRQ8tm9iTcgvMCv8cNJRPdrXQmGy1oXASAiVzQ');
+  assert.equal(verifierConfigAddress(PROD_VERIFIER), '3By4xH2tk7pWPJxFrbgZ4YU8wJ9X9hUPFgEAcfyxCu5h');
+  assert.equal(implAuthorityAddress(), 'CPsfKACWk2VaLUyqxqvwtuR1ybCy3qwzCYmq1AN9Zqu3');
+  assert.deepEqual(p2idFundingVerifier(), {
+    circuitVersion: 2,
+    verifier: { program: PROD_VERIFIER, zkVerifier: 'FUCV8fRbhiXF9XVp69FuFExiFK1xEZuv7xvfgW4sA7hp', vkHash: '0x1c1d8c941d907f88cf7f728d6a54e9aeb3c2a1fd818c1a9c04b9cf9f73595677' },
+  });
+  // The same identity has a different vault on each stack.
+  assert.equal(p2idAddressForHash(EMAIL_COMMITMENT), 'Hoz4critBWNAyf5TXj8Ds9UjTwsDw7v5n1PL8ZzZU7Qp');
+  assert.equal(p2idAddressForHash(EMAIL_COMMITMENT, { environment: 'production' }), 'Hoz4critBWNAyf5TXj8Ds9UjTwsDw7v5n1PL8ZzZU7Qp');
+  assert.notEqual(p2idAddressForHash(EMAIL_COMMITMENT, SB), 'Hoz4critBWNAyf5TXj8Ds9UjTwsDw7v5n1PL8ZzZU7Qp');
+});
+
 test('factory, policy and verifier config derive from authority and parameters', () => {
-  assert.equal(policyAddress({ authority: AUTHORITY, feeBps: 0 }), POLICY);
+  assert.equal(policyAddress({ ...SB, authority: AUTHORITY, feeBps: 0 }), POLICY);
   assert.equal(factoryParamsHash(PARAMS), '0xa4cf31fe3ef287419169ca5cdfdc1e0c933865adb41d6332f91d7b95cfbf315b');
-  assert.deepEqual(factoryAddress({ authority: AUTHORITY, params: PARAMS }), { address: FACTORY, bump: 253, paramsHash: '0xa4cf31fe3ef287419169ca5cdfdc1e0c933865adb41d6332f91d7b95cfbf315b' });
-  assert.equal(verifierConfigAddress(VERIFIER, { factory: FACTORY }), '2wHz7n996B4YAMBFNhqexvNgc1fymorK4hR2mmfEeYvw');
-  assert.equal(implAuthorityAddress(), '2S4viRtcMdRggL1m93htCVTUTFbMgMbWxu5wNNKLaZmb');
-  assert.equal(policyMintAddress(POLICY, USDC), 'E2fznuXTgBjmtgNvpQN1PppW5u4ZXRRXQkZMMDymM1Sz');
+  assert.deepEqual(factoryAddress({ ...SB, authority: AUTHORITY, params: PARAMS }), { address: FACTORY, bump: 253, paramsHash: '0xa4cf31fe3ef287419169ca5cdfdc1e0c933865adb41d6332f91d7b95cfbf315b' });
+  assert.equal(verifierConfigAddress(VERIFIER, { ...SB, factory: FACTORY }), '2wHz7n996B4YAMBFNhqexvNgc1fymorK4hR2mmfEeYvw');
+  assert.equal(implAuthorityAddress(SB), '2S4viRtcMdRggL1m93htCVTUTFbMgMbWxu5wNNKLaZmb');
+  assert.equal(policyMintAddress(POLICY, USDC, SB), 'E2fznuXTgBjmtgNvpQN1PppW5u4ZXRRXQkZMMDymM1Sz');
   // The parameter hash covers every field: a different window moves the factory.
-  assert.notEqual(factoryAddress({ authority: AUTHORITY, params: { ...PARAMS, maxRefundWindow: 31536001 } }).address, FACTORY);
+  assert.notEqual(factoryAddress({ ...SB, authority: AUTHORITY, params: { ...PARAMS, maxRefundWindow: 31536001 } }).address, FACTORY);
 });
 
 test('vaults, deposits and token accounts derive from the identity commitment', () => {
-  assert.equal(p2idAddress({ identityType: 'email', identityValue: 'Test-9988@privy.io', factory: FACTORY }), VAULT);
-  assert.equal(p2idAddressForHash(EMAIL_COMMITMENT, { factory: FACTORY }), VAULT);
-  assert.equal(depositAddress(VAULT, 7), 'A425iAiB4Ggr6nZDtemALUDu7xYxUWfSA4JW8eMXPvD6');
-  assert.equal(depositAddress(VAULT, 7n), 'A425iAiB4Ggr6nZDtemALUDu7xYxUWfSA4JW8eMXPvD6');
-  assert.equal(vaultMintAddress(VAULT, USDC), '2yFANbksVhtkt3E7P4ywqNWyJnJvVNDD1Yy6mGZSghcv');
+  assert.equal(p2idAddress({ ...SB, identityType: 'email', identityValue: 'Test-9988@privy.io', factory: FACTORY }), VAULT);
+  assert.equal(p2idAddressForHash(EMAIL_COMMITMENT, { ...SB, factory: FACTORY }), VAULT);
+  assert.equal(depositAddress(VAULT, 7, SB), 'A425iAiB4Ggr6nZDtemALUDu7xYxUWfSA4JW8eMXPvD6');
+  assert.equal(depositAddress(VAULT, 7n, SB), 'A425iAiB4Ggr6nZDtemALUDu7xYxUWfSA4JW8eMXPvD6');
+  assert.equal(vaultMintAddress(VAULT, USDC, SB), '2yFANbksVhtkt3E7P4ywqNWyJnJvVNDD1Yy6mGZSghcv');
   assert.equal(associatedTokenAddress(VAULT, USDC), 'JB2avmVsGxCvUevwP6jpXzsPAFep6MAQ8PsUxWvvJRcE');
   assert.equal(associatedTokenAddress(VAULT, USDC, TOKEN_2022_PROGRAM_ID), 'Eb9yyCosuFXJG95gk4L8AyT3Z4B62cZFMZquFVEMN7tj');
 });
 
 test('fundAccounts names every account fund_sol and fund_token take', () => {
   const funder = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
-  const sol = fundAccounts({ identityHash: EMAIL_COMMITMENT, depositId: 7, funder, factory: FACTORY, policy: POLICY, verifierProgram: VERIFIER });
+  const sol = fundAccounts({ ...SB, identityHash: EMAIL_COMMITMENT, depositId: 7, funder, factory: FACTORY, policy: POLICY, verifierProgram: VERIFIER });
   assert.equal(sol.program, PROGRAMS.implementation);
   assert.deepEqual(sol.accounts, {
     factory: FACTORY, verifierConfig: '2wHz7n996B4YAMBFNhqexvNgc1fymorK4hR2mmfEeYvw', vault: VAULT, deposit: 'A425iAiB4Ggr6nZDtemALUDu7xYxUWfSA4JW8eMXPvD6',
     policy: POLICY, policyProgram: PROGRAMS.policy, funder, implAuthority: '2S4viRtcMdRggL1m93htCVTUTFbMgMbWxu5wNNKLaZmb',
     routerProgram: PROGRAMS.router, systemProgram: SYSTEM_PROGRAM_ID,
   });
-  const token = fundAccounts({ identityHash: EMAIL_COMMITMENT, depositId: 7, funder, factory: FACTORY, policy: POLICY, verifierProgram: VERIFIER, mint: USDC });
+  const token = fundAccounts({ ...SB, identityHash: EMAIL_COMMITMENT, depositId: 7, funder, factory: FACTORY, policy: POLICY, verifierProgram: VERIFIER, mint: USDC });
   assert.equal(token.accounts.vaultTokenAccount, 'JB2avmVsGxCvUevwP6jpXzsPAFep6MAQ8PsUxWvvJRcE');
   assert.equal(token.accounts.vaultMint, '2yFANbksVhtkt3E7P4ywqNWyJnJvVNDD1Yy6mGZSghcv');
   assert.equal(Object.keys(token.accounts).length, 16);
-  assert.throws(() => fundAccounts({ identityHash: EMAIL_COMMITMENT, depositId: 0, funder, factory: FACTORY, verifierProgram: VERIFIER }), /pass `policy`/);
-  assert.throws(() => fundAccounts({ identityHash: EMAIL_COMMITMENT, depositId: 0, funder, factory: FACTORY, policy: POLICY }), /no verifier is recorded/);
+  assert.throws(() => fundAccounts({ ...SB, identityHash: EMAIL_COMMITMENT, depositId: 0, funder, factory: FACTORY, verifierProgram: VERIFIER }), /pass `policy`/);
+  // Without `verifierProgram`, funding goes under the environment's recorded verifier.
+  assert.equal(fundAccounts({ ...SB, identityHash: EMAIL_COMMITMENT, depositId: 0, funder, factory: FACTORY, policy: POLICY }).accounts.verifierConfig, verifierConfigAddress(VERIFIER, { ...SB, factory: FACTORY }));
+  assert.equal(fundAccounts({ identityHash: EMAIL_COMMITMENT, depositId: 0, funder, factory: FACTORY, policy: POLICY }).accounts.verifierConfig, verifierConfigAddress('CfQ2XeoVHLdTZb8HLewMmrrNKq4wXnZVw1A6WpWCj66W', { factory: FACTORY }));
 });
 
 test('signed messages lay out as the router reads them', () => {

@@ -60,8 +60,8 @@ const paramsHashOf = (p) => {
   h.update(i64be(p.maxRefundWindow));
   return '0x' + Buffer.from(h.digest()).toString('hex');
 };
-const factoryOf = (schemeName, sol, f) =>
-  pda([Buffer.from('p2id.factory.v1'), Buffer.from(schemeName), base58.decode(f.authority), hexBytes(f.paramsHash)], sol.programs.router);
+const factoryOf = (schemeName, sol, env, f) =>
+  pda([Buffer.from('p2id.factory.v1'), Buffer.from(schemeName), base58.decode(f.authority), hexBytes(f.paramsHash)], sol.programs[env].router);
 
 // `--update`: take the factories and verifiers from solana-anchor/deployments/<scheme>.<env>.<cluster>.json,
 // written by `yarn deploy` there. Production entries freeze once recorded, like the EVM factory.
@@ -86,13 +86,15 @@ if (process.argv.includes('--update') && existsSync(deployments)) {
     if (frozen && sol.factories.production.address !== factory.address) {
       throw new Error(`${file}: production factory ${factory.address} differs from the recorded ${sol.factories.production.address}; a new stack is a new scheme entry`);
     }
-    // The program ids are part of the scheme. Until a production factory is recorded they follow the
-    // deployment (the sandbox stack is redeployed freely); afterwards a different id is a new scheme.
+    // The program ids are part of the scheme, per environment (the environment is in the program
+    // key derivation, so sandbox and production differ). Production ids freeze with the production
+    // factory; the sandbox stack is redeployed freely and its ids follow the deployment.
+    sol.programs[env] ??= { router: null, policy: null, implementation: null };
     for (const [name, want] of [['router', rec.programs.router], ['policy', rec.programs.policy], ['implementation', rec.programs.implementation]]) {
-      if (sol.programs[name] === want) continue;
-      if (sol.factories.production !== null) throw new Error(`${file}: ${name} program ${want} differs from ${sol.programs[name]} in src/p2id.json; a new stack is a new scheme entry`);
-      console.log(`updated ${cfg.current} solana.programs.${name} ${sol.programs[name]} -> ${want}`);
-      sol.programs[name] = want;
+      if (sol.programs[env][name] === want) continue;
+      if (frozen) throw new Error(`${file}: production ${name} program ${want} differs from ${sol.programs[env][name]} in src/p2id.json; a new stack is a new scheme entry`);
+      console.log(`updated ${cfg.current} solana.programs.${env}.${name} ${sol.programs[env][name]} -> ${want}`);
+      sol.programs[env][name] = want;
     }
     sol.factories[env] = factory;
     sol.verifiers[env][String(rec.config.circuitVersion)] = verifier;
@@ -104,17 +106,22 @@ if (process.argv.includes('--update') && existsSync(deployments)) {
 for (const [name, s] of Object.entries(cfg.schemes)) {
   const sol = s.solana;
   if (!sol) throw new Error(`${name}: solana block missing`);
-  for (const k of ['router', 'policy', 'implementation']) {
-    if (!isKey(sol.programs?.[k])) throw new Error(`${name}: solana.programs.${k} is not a base58 program id`);
-  }
   for (const env of ['production', 'sandbox']) {
+    const programs = sol.programs?.[env];
+    if (programs === undefined) throw new Error(`${name}: solana.programs.${env} missing (use null until deployed)`);
+    if (programs !== null) {
+      for (const k of ['router', 'policy', 'implementation']) {
+        if (!isKey(programs[k])) throw new Error(`${name}: solana.programs.${env}.${k} is not a base58 program id`);
+      }
+    }
     const f = sol.factories?.[env];
     if (f === undefined) throw new Error(`${name}: solana.factories.${env} missing (use null until deployed)`);
+    if (f !== null && programs === null) throw new Error(`${name}: solana.factories.${env} is recorded but solana.programs.${env} is null`);
     if (f !== null) {
       for (const k of ['address', 'authority']) if (!isKey(f[k])) throw new Error(`${name}: solana.factories.${env}.${k} is not a base58 key`);
       const want = paramsHashOf(f.params);
       if (want !== f.paramsHash) throw new Error(`${name}: solana.factories.${env}.paramsHash is ${f.paramsHash} but the params hash to ${want}`);
-      const at = factoryOf(name, sol, f);
+      const at = factoryOf(name, sol, env, f);
       if (at !== f.address) throw new Error(`${name}: solana.factories.${env} records ${f.address} but authority + params derive ${at}`);
     }
     for (const [version, v] of Object.entries(sol.verifiers?.[env] ?? {})) {
@@ -156,7 +163,7 @@ const schemes = Object.fromEntries(
     identityDomain: s.identityDomain, vaultInitCodeHash: s.vaultInitCodeHash, factories: s.factories,
     verifiers: { production: s.verifiers?.production ?? {}, sandbox: s.verifiers?.sandbox ?? {} },
     solana: {
-      programs: s.solana.programs,
+      programs: { production: s.solana.programs.production, sandbox: s.solana.programs.sandbox },
       factories: { production: s.solana.factories.production, sandbox: s.solana.factories.sandbox },
       verifiers: { production: s.solana.verifiers?.production ?? {}, sandbox: s.solana.verifiers?.sandbox ?? {} },
     },
@@ -218,9 +225,18 @@ export interface P2IDSolanaVerifier {
   /** sha256 of the verifying key the zk program was generated from; what attestations for it carry as vkHash. */
   vkHash: \`0x\${string}\`;
 }
+/** The router (owns factories, vaults and deposits), fee policy and vault implementation programs of one environment. */
+export interface P2IDSolanaPrograms {
+  router: string;
+  policy: string;
+  implementation: string;
+}
 export interface P2IDSolanaScheme {
-  /** The router (owns factories, vaults and deposits), fee policy and vault implementation programs. Same id on every cluster. */
-  programs: { router: string; policy: string; implementation: string };
+  /**
+   * The programs per Pvium environment. The environment is part of the program key derivation, so
+   * the sandbox (devnet) and production (mainnet) stacks have different ids. Null until deployed.
+   */
+  programs: { production: P2IDSolanaPrograms | null; sandbox: P2IDSolanaPrograms | null };
   /** The factory per Pvium environment: "production" on mainnet, "sandbox" on devnet. Null until recorded. */
   factories: { production: P2IDSolanaFactory | null; sandbox: P2IDSolanaFactory | null };
   /** The verifier of each circuit version per environment (Solana verifying keys differ per environment). */

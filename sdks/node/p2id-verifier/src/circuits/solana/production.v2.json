@@ -1,0 +1,7 @@
+{
+  "circuitVersion": 2,
+  "environment": "production",
+  "vkSha256": "0x1c1d8c941d907f88cf7f728d6a54e9aeb3c2a1fd818c1a9c04b9cf9f73595677",
+  "zkVerifier": "FUCV8fRbhiXF9XVp69FuFExiFK1xEZuv7xvfgW4sA7hp",
+  "notes": "Sunspot verifying key of the production trusted setup for circuit version 2; zkVerifier is the Solana program built from it."
+}

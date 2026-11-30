@@ -371,8 +371,10 @@ CREATE2 address commits to constructor arguments, so a deployment is reproducibl
 derives it from `authority` and the parameters, and `solanaFactory` returns what the scheme records
 for an environment. A different factory, like a different EVM factory, is a separate set of vault
 addresses for the same identities; pass `factory` (and `policy` to `fundAccounts`) to derive
-against your own. The programs have one id on every cluster (`solanaPrograms`); each environment
-has its own factory because its verifier keys differ. `depositAddress`, `vaultMintAddress`,
+against your own. Program ids are per environment (`solanaPrograms({ environment })`; the
+environment is part of their key derivation, so devnet and mainnet differ), and each environment
+has its own factory because its verifier keys differ. Every derivation defaults to `production`;
+pass `environment: 'sandbox'` on devnet. `depositAddress`, `vaultMintAddress`,
 `verifierConfigAddress` and `associatedTokenAddress` give the remaining accounts a client reads,
 `constraintMessage` is what a constraint signer signs, and `findProgramAddress` is the general
 derivation for anything else.

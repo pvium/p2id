@@ -41,12 +41,30 @@ test('the bundled sandbox key is the one the sample proof and the Solana program
   assert.deepEqual(Object.keys(SOLANA_CIRCUITS.sandbox), ['2']);
   assert.equal(SOLANA_CIRCUITS.sandbox[2].vkSha256, sample.vkHash);
   assert.equal(SOLANA_CIRCUITS.sandbox[2].zkVerifier, sample.zkVerifier);
-  assert.deepEqual(Object.keys(SOLANA_CIRCUITS.production), []); // until the production ceremony
   const vk = solanaVerifyingKey('sandbox', 2);
   assert.equal(vk.publicInputCount, 11);
   assert.equal(vk.commitmentKeys.length, 1);
   assert.deepEqual(vk.publicAndCommitmentCommitted, [[]]);
-  assert.throws(() => solanaVerifyingKey('production', 2), /no Solana verifying key is bundled for circuit version 2 \(production\)/);
+  assert.throws(() => solanaVerifyingKey('production', 3), /no Solana verifying key is bundled for circuit version 3 \(production\)/);
+});
+
+// The production key comes from the phase-2 ceremony (circuit/scripts/sunspot-ceremony.sh); its
+// sample proof was made with the ceremony's proving key and synced with `yarn sync --solana production`.
+test('the bundled production key is the ceremony key the mainnet Solana program was built from', () => {
+  const prod = JSON.parse(readFileSync(join(fixtures, 'production.v2.json'), 'utf8')) as typeof sample;
+  const prodProof = new Uint8Array(readFileSync(join(fixtures, 'production.v2.proof')));
+  const prodWitness = new Uint8Array(readFileSync(join(fixtures, 'production.v2.pw')));
+  assert.deepEqual(Object.keys(SOLANA_CIRCUITS.production), ['2']);
+  assert.equal(SOLANA_CIRCUITS.production[2].vkSha256, prod.vkHash);
+  assert.equal(SOLANA_CIRCUITS.production[2].vkSha256, '0x1c1d8c941d907f88cf7f728d6a54e9aeb3c2a1fd818c1a9c04b9cf9f73595677');
+  assert.equal(SOLANA_CIRCUITS.production[2].zkVerifier, prod.zkVerifier);
+  assert.notEqual(SOLANA_CIRCUITS.production[2].vkSha256, SOLANA_CIRCUITS.sandbox[2].vkSha256);
+  const vk = solanaVerifyingKey('production', 2);
+  assert.equal(vk.publicInputCount, 11);
+  assert.equal(verifySolanaProof({ proof: prodProof, publicInputs: prodWitness }, vk), true);
+  // Keys are per setup: each environment's proof fails under the other's key.
+  assert.equal(verifySolanaProof({ proof: prodProof, publicInputs: prodWitness }, solanaVerifyingKey('sandbox', 2)), false);
+  assert.equal(verifySolanaProof({ proof, publicInputs: publicWitness }, vk), false);
 });
 
 test("Sunspot's public witness decodes to the same claim layout as the Ethereum public inputs", () => {

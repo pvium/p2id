@@ -57,9 +57,19 @@ export interface SolanaEnvironmentOptions extends SolanaSchemeOptions {
   factory?: Pubkey;
 }
 
-/** The scheme's Solana program ids. */
-export function solanaPrograms(options: SolanaSchemeOptions = {}): { router: Pubkey; policy: Pubkey; implementation: Pubkey } {
-  return p2idScheme(options.scheme).solana.programs;
+/** Options for anything that only needs an environment's program ids. */
+export type SolanaProgramOptions = Omit<SolanaEnvironmentOptions, 'factory'>;
+
+/**
+ * The scheme's Solana program ids for an environment (default `production`). The environment is
+ * part of the program key derivation, so the devnet and mainnet stacks have different ids.
+ */
+export function solanaPrograms(options: SolanaProgramOptions = {}): { router: Pubkey; policy: Pubkey; implementation: Pubkey } {
+  const env = options.environment ?? 'production';
+  assertEnvironment(env);
+  const programs = p2idScheme(options.scheme).solana.programs[env];
+  if (!programs) throw new Error(`scheme ${options.scheme ?? P2ID_SCHEME} has no ${env} Solana programs in this release yet`);
+  return programs;
 }
 
 /** The recorded factory of an environment, or null when none is recorded in this release. */
@@ -103,7 +113,7 @@ export function factoryParamsHash(params: P2IDSolanaFactoryParams): `0x${string}
 
 /** The factory a given authority and parameter set lands at, and the parameter commitment. */
 export function factoryAddress(
-  input: { authority: Pubkey; params: P2IDSolanaFactoryParams; router?: Pubkey } & SolanaSchemeOptions,
+  input: { authority: Pubkey; params: P2IDSolanaFactoryParams; router?: Pubkey } & SolanaProgramOptions,
 ): { address: Pubkey; bump: number; paramsHash: `0x${string}` } {
   const router = input.router ?? solanaPrograms(input).router;
   const paramsHash = factoryParamsHash(input.params);
@@ -115,7 +125,7 @@ export function factoryAddress(
 }
 
 /** The fee policy account for an authority and rate (a seed, so a new rate is a new policy). */
-export function policyAddress(input: { authority: Pubkey; feeBps: number; router?: Pubkey; policyProgram?: Pubkey } & SolanaSchemeOptions): Pubkey {
+export function policyAddress(input: { authority: Pubkey; feeBps: number; router?: Pubkey; policyProgram?: Pubkey } & SolanaProgramOptions): Pubkey {
   const programs = solanaPrograms(input);
   return findProgramAddress(
     [SOLANA_SEEDS.policy, fromBase58(input.authority), fromBase58(input.router ?? programs.router), u16be(input.feeBps)],
@@ -124,7 +134,7 @@ export function policyAddress(input: { authority: Pubkey; feeBps: number; router
 }
 
 /** The policy's fee account for a token mint. */
-export function policyMintAddress(policy: Pubkey, mint: Pubkey, options: SolanaSchemeOptions & { policyProgram?: Pubkey } = {}): Pubkey {
+export function policyMintAddress(policy: Pubkey, mint: Pubkey, options: SolanaProgramOptions & { policyProgram?: Pubkey } = {}): Pubkey {
   return findProgramAddress([SOLANA_SEEDS.policyMint, fromBase58(policy), fromBase58(mint)], options.policyProgram ?? solanaPrograms(options).policy).address;
 }
 
@@ -134,7 +144,7 @@ export function verifierConfigAddress(verifierProgram: Pubkey, options: SolanaEn
 }
 
 /** The authority PDA an implementation program signs router calls with. */
-export function implAuthorityAddress(options: SolanaSchemeOptions & { implementation?: Pubkey } = {}): Pubkey {
+export function implAuthorityAddress(options: SolanaProgramOptions & { implementation?: Pubkey } = {}): Pubkey {
   return findProgramAddress([SOLANA_SEEDS.implAuthority], options.implementation ?? solanaPrograms(options).implementation).address;
 }
 
@@ -158,12 +168,12 @@ export function p2idAddressForHash(identityHash: `0x${string}`, options: SolanaE
 }
 
 /** The record of deposit `id` of a vault (`Funded` carries the id; the vault's `deposit_seq` is the next one). */
-export function depositAddress(vault: Pubkey, id: number | bigint, options: SolanaSchemeOptions = {}): Pubkey {
+export function depositAddress(vault: Pubkey, id: number | bigint, options: SolanaProgramOptions = {}): Pubkey {
   return findProgramAddress([SOLANA_SEEDS.deposit, fromBase58(vault), u64le(id)], solanaPrograms(options).router).address;
 }
 
 /** A vault's per-mint record (tracked token balance). */
-export function vaultMintAddress(vault: Pubkey, mint: Pubkey, options: SolanaSchemeOptions = {}): Pubkey {
+export function vaultMintAddress(vault: Pubkey, mint: Pubkey, options: SolanaProgramOptions = {}): Pubkey {
   return findProgramAddress([SOLANA_SEEDS.vaultMint, fromBase58(vault), fromBase58(mint)], solanaPrograms(options).router).address;
 }
 
