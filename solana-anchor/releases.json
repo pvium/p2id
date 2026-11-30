@@ -40,10 +40,20 @@
           "pkSha256": "0xf383fd5486c15888de0f1be7819b8705940f195c03cb66fb442655286d6afbd0"
         },
         "production": {
-          "vkHash": null,
+          "vkHash": "0x1c1d8c941d907f88cf7f728d6a54e9aeb3c2a1fd818c1a9c04b9cf9f73595677",
           "vk": "../circuit/target/sunspot/production/pvium_identity.vk",
           "so": "../circuit/target/sunspot/production/pvium_identity.so",
-          "keypair": "../circuit/target/sunspot/production/pvium_identity-keypair.json"
+          "keypair": "../circuit/target/sunspot/production/pvium_identity-keypair.json",
+          "pkSha256": "0xaa7a12e9fb4b1b692e93c5ecb6cd75f7506261208267cfe5d4dbc851ce34a422",
+          "soSha256": "0xc562fd6935f509ff4201b33b836f896d261f64b8079b6e58755261d4cbcf5a46",
+          "ceremony": {
+            "transcript": "../circuit/target/sunspot/production/ceremony/transcript.json",
+            "transcriptSha256": "0x07cf442c28f1d0bbdbecf59073e2dd5f4a30689c45bbd836348a286773875cd4",
+            "phase1": "Perpetual Powers of Tau round 80, ppot_0080_23.ptau (power 23)",
+            "contributions": 3,
+            "finishedAt": "2026-11-29",
+            "notes": "Keys extracted by sunspot-ceremony.sh finish from the verified contribution chain over ccsSha256 (see build); publish the ceremony directory so anyone can rerun verify and finish and obtain the same keys."
+          }
         }
       }
     }
