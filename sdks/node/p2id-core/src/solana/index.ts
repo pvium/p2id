@@ -14,6 +14,8 @@ export type { SolanaSchemeOptions, SolanaEnvironmentOptions, P2IDSolanaAddressIn
 export { findProgramAddress, createProgramAddress, isOnCurve } from './pda.js';
 export type { Pubkey } from './pda.js';
 export { identityHash, p2idScheme, P2ID_SCHEME, P2ID_SCHEMES } from '../scheme.js';
+export { toRef, refFromString, refToString, isTextRef, isRef, asRef, refBytes, REF_MAX_BYTES, ZERO_REF, RefError } from '../ref.js';
+export type { Ref } from '../ref.js';
 export type { P2IDEnvironment, P2IDScheme, P2IDSchemeName, P2IDSolanaScheme, P2IDSolanaFactory, P2IDSolanaFactoryParams, P2IDSolanaVerifier } from '../scheme.js';
 export { IdentityType } from '../identity.js';
 export type { IdentityTypeName } from '../identityNames.js';

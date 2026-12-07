@@ -1,6 +1,6 @@
 {
   "name": "@pvium/p2id-verifier",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Pvium's off-chain verifier for P2ID identity attestations: Noir/UltraHonk proofs for Ethereum and Groth16 (Sunspot) proofs for Solana",
   "license": "MIT",
   "type": "module",
@@ -41,7 +41,7 @@
     "@aztec/bb.js": "5.0.0",
     "@noble/curves": "^1.9.0",
     "@noble/hashes": "^1.5.0",
-    "@pvium/p2id-core": "^1.2.0"
+    "@pvium/p2id-core": "^1.2.1"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

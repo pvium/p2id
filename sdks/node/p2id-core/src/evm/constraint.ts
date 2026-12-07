@@ -12,19 +12,18 @@ type Hex = `0x${string}`;
 export interface ConstraintTerms {
   /** Who may approve: an address chosen by the payer, or ANY_REGISTERED_SIGNER (the default). */
   signer?: string;
-  /** What the payee must satisfy, as the signer defines it (32 bytes). */
+  /** Hash identifying the signer's policy (32 bytes). */
   policyHash: string;
-  /** The payee's identityHash (32 bytes): the constraint only applies to this payee's vault. */
+  /** Recipient identity commitment (32 bytes). */
   identityHash: string;
-  /** Makes the commitment unique per payment, e.g. a hash of an idempotency key (32 bytes). */
+  /** Payer-supplied salt to distinguish commitments (32 bytes). */
   salt: string;
 }
 
 /**
- * The constraint commitment a payer funds with:
+ * Compute the commitment passed to `fund` or `fundWith`:
  * `keccak256(abi.encode("p2id.constraint.v1", signer, policyHash, identityHash, salt))`.
- * Pass it as `constraint` to `fund` / `fundWith`, and give `signer`, `policyHash` and `salt` to the
- * payee so they can claim.
+ * The payee also needs `signer`, `policyHash`, `salt` and an approval signature to claim.
  */
 export function constraintCommitment(terms: ConstraintTerms): Hex {
   const tag = new TextEncoder().encode(CONSTRAINT_DOMAIN);

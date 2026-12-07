@@ -17,12 +17,9 @@ export function assertEnvironment(env: string): asserts env is P2IDEnvironment {
 /**
  * The constants of an address scheme; defaults to the current one.
  *
- * A scheme (`pvium.vault.v1`, or a later `pvium.vault.vN`) fixes everything an address depends on:
- * the identity domain, and per chain family the factory and what it derives vaults from (the vault
- * creation-code hash on EVM, the router program and factory parameters on Solana). Schemes are
- * history: a change that moves addresses ships as the next scheme and becomes `P2ID_SCHEME`;
- * earlier schemes stay in `P2ID_SCHEMES` so addresses people were already given can be derived,
- * and claimed, forever.
+ * A scheme fixes the identity domain and vault derivation parameters for each chain family.
+ * Changes that move vault addresses require a new scheme. Earlier schemes remain available
+ * for deriving existing addresses.
  */
 export function p2idScheme(name: P2IDSchemeName | string = P2ID_SCHEME): P2IDScheme {
   const s = (P2ID_SCHEMES as Record<string, P2IDScheme>)[name];

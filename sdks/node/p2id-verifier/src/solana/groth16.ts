@@ -1,5 +1,5 @@
 // Groth16 verification for proofs made by Sunspot (gnark, BN254), in pure JavaScript with
-// @noble/curves: no WASM, no native code, so it runs wherever the package does.
+// @noble/curves.
 //
 // This mirrors gnark's `groth16.Verify` for BN254 as the Solana verifier program implements it,
 // commitments included: the circuit uses one Pedersen commitment (gnark's BSB22 range checks),
