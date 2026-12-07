@@ -5,8 +5,7 @@ identities. Addresses can receive funds before the recipient registers or the va
 Claims pay the wallet bound by an accepted identity proof.
 
 Use Pvium’s reference deployment or your own factory. A different factory address creates
-a separate set of deterministic vault addresses for the same identities, comparable to
-a different payment namespace. The SDK defaults to Pvium’s production factory.
+a separate set of vault addresses for the same identities. The SDK defaults to Pvium’s production factory.
 
 Learn more about P2ID in the [P2ID protocol specification](https://github.com/pvium/zkid/blob/main/P2ID.md).
 
@@ -102,7 +101,7 @@ deposit after that window elapses.
 
 ```ts
 import { ethers } from 'ethers';
-import { identityHash, p2idScheme, IdentityType } from '@pvium/p2id-core';
+import { identityHash, p2idScheme, toRef, IdentityType } from '@pvium/p2id-core';
 
 const signer = new ethers.Wallet(
   process.env.PRIVATE_KEY!,
@@ -120,7 +119,7 @@ const factory = new ethers.Contract(
 const id = identityHash(IdentityType.Email, 'you@example.com');
 const NO_CONSTRAINT = ethers.ZeroHash; // no additional claim requirement
 const WEEK = 7 * 24 * 3600; // refund window in seconds
-const ref = ethers.id('invoice-42'); // application-defined bytes32; ethers.ZeroHash for none
+const ref = toRef('invoice 42'); // a memo the payee can read; ethers.ZeroHash for none
 
 // Native coin: use the zero address for `token` and send `amount` as transaction value.
 const amount = ethers.parseEther('0.1');
@@ -157,16 +156,19 @@ may credit less than the requested amount.
 | `amount`       | Amount in the asset's smallest unit                                       |
 | `constraint`   | A 32-byte commitment to an additional claim requirement; zero for none    |
 | `refundWindow` | Seconds before an unclaimed deposit becomes refundable                    |
-| `ref`          | Application-defined 32-byte reference, emitted in `Funded`; zero for none |
+| `ref`          | 32-byte reference emitted in `Funded`: a memo from `toRef`, or zero for none |
 
 The window must fall within the factory's configured limits. After it elapses, the funder calls
 `refund(depositId)` on the vault. Contract interfaces are included; see [Solidity](#solidity).
 
 `ref` is event-only metadata, not a claim constraint or an idempotency key. Repeated references
-are allowed. Match a `Funded` event to an application record using its reference and identify
-the deposit by chain, vault address and `depositId`. The contract does not store the reference
-or interpret its contents. The `memo` URI parameter remains application text, not an onchain
-funding argument.
+are allowed. The contract does not store the reference or interpret its contents; identify the
+deposit by chain, vault address and `depositId`.
+
+Use `toRef(memo)` for a memo of up to 31 UTF-8 bytes, encoded as zero-padded text.
+`refToString(ref)` returns the memo, or `null` for an empty or non-text reference; display the
+hex value in that case. References are public on-chain. Keep private or longer memos in your
+application's records.
 
 ### Choose a verifier for a deposit
 
@@ -245,9 +247,6 @@ flag; the enum values and name mappings remain available to identify legacy IDs.
 Do not replace the type of an existing commitment with `email`: the hash and vault address
 will differ. `p2idAddressForHash` can still derive an address from an existing commitment.
 
-Rejecting previously accepted types is a breaking SDK change and requires a major release.
-No automatic conversion of deprecated types is performed.
-
 For Discord, use the username with its discriminator: `wumpus#0` for a migrated username
 or `wumpus#1234` for a legacy one. The SDK appends `#0` when no discriminator is supplied.
 
@@ -319,6 +318,8 @@ import {
   identityHash,
   fundAccounts,
   p2idAddress,
+  refBytes,
+  toRef,
   IdentityType,
 } from '@pvium/p2id-core/solana';
 import vaultIdl from '@pvium/p2id-core/solana/idl/p2id_vault.json' with { type: 'json' };
@@ -345,7 +346,7 @@ const { program, accounts } = fundAccounts({
 });
 const WEEK = 7 * 24 * 3600;
 const NO_CONSTRAINT = new Array(32).fill(0);
-const reference = new Array(32).fill(0); // application-defined, emitted in `Funded`
+const reference = Array.from(refBytes(toRef('invoice 42'))!); // or new Array(32).fill(0) for none
 await new Program({ ...(vaultIdl as any), address: program }, provider).methods
   .fundSol(new BN(100_000_000), NO_CONSTRAINT, new BN(WEEK), null, reference) // 0.1 SOL
   .accounts(accounts)
@@ -366,18 +367,16 @@ vault        = PDA(["p2id.vault.v1", factory, identityHash],           router)
 deposit      = PDA(["p2id.deposit.v1", vault, depositId_le_u64],       router)
 ```
 
-The factory address commits to its authority and to every parameter it was initialized with, as a
-CREATE2 address commits to constructor arguments, so a deployment is reproducible: `factoryAddress`
-derives it from `authority` and the parameters, and `solanaFactory` returns what the scheme records
-for an environment. A different factory, like a different EVM factory, is a separate set of vault
-addresses for the same identities; pass `factory` (and `policy` to `fundAccounts`) to derive
-against your own. Program ids are per environment (`solanaPrograms({ environment })`; the
-environment is part of their key derivation, so devnet and mainnet differ), and each environment
-has its own factory because its verifier keys differ. Every derivation defaults to `production`;
-pass `environment: 'sandbox'` on devnet. `depositAddress`, `vaultMintAddress`,
-`verifierConfigAddress` and `associatedTokenAddress` give the remaining accounts a client reads,
-`constraintMessage` is what a constraint signer signs, and `findProgramAddress` is the general
-derivation for anything else.
+`factoryAddress` derives a factory PDA from its initial authority and parameters.
+`solanaFactory` returns the recorded factory for an environment. For a custom deployment,
+pass `factory` and, when using `fundAccounts`, `policy`.
+
+Program IDs and verifier keys differ between environments. Derivations default to `production`;
+use `environment: 'sandbox'` for devnet. `solanaPrograms({ environment })` returns the program IDs.
+
+Use `depositAddress`, `vaultMintAddress`, `verifierConfigAddress` and `associatedTokenAddress`
+to derive individual accounts. `constraintMessage` builds the message a constraint signer signs;
+`findProgramAddress` derives a PDA from arbitrary seeds.
 
 ## Solidity
 
@@ -437,3 +436,4 @@ hashing a non-EVM identifier does not enable an EVM vault to transfer assets to 
 | `isDeprecatedIdentityType(type)`                                                      | Check whether a type is deprecated for new identity generation                                 |
 | `completeIdentityValue`, `normalizeIdentityValue`, `isCaseInsensitive`, `HASH_PREFIX` | Identity normalisation rules and hash prefix                                                   |
 | `checksumAddress`, `toHex`                                                            | Address checksum and hexadecimal encoding                                                      |
+| `toRef(memo)`, `refToString(ref)`, `isTextRef`, `asRef`, `refBytes`, `ZERO_REF`, `REF_MAX_BYTES` | Payment references: write a memo of at most 31 UTF-8 bytes into the 32-byte `ref`, read it back |

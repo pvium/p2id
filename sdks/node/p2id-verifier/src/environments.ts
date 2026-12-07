@@ -1,13 +1,9 @@
 import type { P256PublicKey } from './publicInputs.js';
 
 /**
- * Pvium environments. Each is a Privy app: attestations are made from tokens that app signed,
- * so the trust anchor per environment is that app's signing keys.
- *
- * `keys` are the P-256 keys pinned at release time (from `jwksUrl`), so verification works with
- * no network call. `jwksUrl` is the live source: if an attestation's signer is not among the
- * pinned keys, the JWKS is fetched once (cached) to cover a key Privy rotated in after this
- * release. Rotation *out* is deliberate: a pinned key stays trusted until an SDK release drops it.
+ * Privy app and trusted token-signing keys for a Pvium environment.
+ * Pinned keys require no network lookup and stay trusted until removed in an SDK release.
+ * Unknown keys are checked against the app's JWKS, with responses cached by the verifier.
  */
 export interface PviumEnvironment {
   name: 'production' | 'sandbox';

@@ -150,7 +150,7 @@ export function implAuthorityAddress(options: SolanaProgramOptions & { implement
 
 export interface P2IDSolanaAddressInput extends SolanaEnvironmentOptions {
   identityType: IdentityType | IdentityTypeName;
-  /** The identity as the user linked it, e.g. "you@example.com". Case does not matter. */
+  /** Identity value, e.g. "you@example.com". Normalization depends on the identity type. */
   identityValue: string;
 }
 

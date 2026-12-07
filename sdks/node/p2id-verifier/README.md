@@ -1,14 +1,11 @@
 # @pvium/p2id-verifier
 
-Pvium's implementation for verifying identity attestations. It imports
-[`@pvium/p2id-core`](https://www.npmjs.com/package/@pvium/p2id-core) for the protocol identity
-types and hashing rules, then checks the attestation's zero-knowledge proof locally using a
-bundled circuit verification key and configured trusted signing keys. `p2id-core` is installed
-automatically as this package's runtime dependency.
+Verify identity attestations locally using bundled circuit verification keys and trusted token-signing
+keys. Identity types and hashing come from [`@pvium/p2id-core`](https://www.npmjs.com/package/@pvium/p2id-core),
+which is installed as a dependency.
 
-Attestations for Ethereum (UltraHonk proofs) and Solana (Groth16 proofs) are verified by the same
-call; the attestation's `network` field selects the proof system (see
-[Solana attestations](#solana-attestations)).
+`verifyIdentity` supports Ethereum (UltraHonk) and Solana (Groth16) attestations.
+The attestation's `network` field selects the proof system.
 
 Learn more about P2ID in the [P2ID protocol specification](https://github.com/pvium/zkid/blob/main/P2ID.md).
 
@@ -135,19 +132,14 @@ const result = await verifyIdentity({ attestation, signer: AttestationSigner.San
 // result.valid && result.network === 'solana': result.wallet is a Solana address
 ```
 
-Points to know:
-
-- **No backend.** Groth16 proofs are checked in pure JavaScript (`@noble/curves`), in tens of
-  milliseconds, in Node and browsers alike. `shutdown()` is only for the Ethereum backend.
-- **One key per environment.** Each Pvium environment has its own trusted setup, so its own
-  verifying key and Solana program; `SOLANA_CIRCUITS[environment][circuitVersion]` lists what this
-  release bundles. A signer of `'production'` or `'sandbox'` only accepts that environment's keys: a
-  proof under the sandbox setup is never a production attestation, and the result says so.
-  With a JWKS URL, PEM or `{ x, y }` signer, keys of both environments are tried.
-- **Self-hosted setup.** Pass your own Sunspot verifying key (the `.vk` file, gnark's raw
-  encoding) as `solanaVerifyingKey` to verify under it instead of the bundled keys.
-- **Wallets are exact.** Base58 addresses are case-sensitive; pass the wallet as the attestation
-  carries it.
+- **Verification:** Solana proofs use JavaScript (`@noble/curves`), without the Barretenberg
+  backend. `shutdown()` only releases the Ethereum backend.
+- **Environment keys:** `SOLANA_CIRCUITS[environment][circuitVersion]` lists the bundled keys.
+  The `production` and `sandbox` signer presets restrict verification to their environment's keys.
+  A JWKS URL, PEM or `{ x, y }` signer allows keys from either environment.
+- **Custom setup:** Pass your Sunspot `.vk` file in gnark's raw encoding as `solanaVerifyingKey`
+  to use it instead of the bundled keys.
+- **Wallet format:** Base58 addresses are case-sensitive; preserve the attestation's wallet string.
 
 ## In a server
 
@@ -168,8 +160,8 @@ app.post('/verify-identity', async (req, res) => {
 process.on('SIGTERM', () => shutdown());
 ```
 
-The Barretenberg backend initializes on first proof verification and is reused. Startup time
-depends on the runtime and backend. Browser builds use WASM and workers.
+Ethereum verification initializes and reuses a Barretenberg backend. Browser builds use WASM
+and workers.
 
 ## Reading a claim without verifying it
 

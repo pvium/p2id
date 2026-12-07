@@ -9,14 +9,9 @@ import { assertEnvironment, identityHash, p2idScheme, P2ID_SCHEME, type P2IDEnvi
  *   identityHash = sha256(identityDomain ‖ byte(typeId) ‖ normalize(value))
  *   p2id         = keccak256(0xff ‖ factory ‖ identityHash ‖ vaultInitCodeHash)[12..]
  *
- * The factory is deployed through the deterministic deployment proxy, so it is at the same address
- * on every EVM chain: a P2ID address is chain-agnostic, like any wallet address. (The vault
- * contract still has to be deployed on each chain where it is claimed; anyone can do that, and
- * funds sent before then are claimable once it is.)
- *
- * Each Pvium environment is its own stack: `production` (mainnets, the production Privy app) and
- * `sandbox` (testnets, the sandbox Privy app) have different factories, so the same identity has
- * a different address in each. Production is the default.
+ * Addresses match across chains when the factory address and vault creation bytecode match.
+ * The vault must be deployed on each chain before funds can be claimed.
+ * Production (the default) and sandbox use separate factories.
  */
 
 /**
@@ -44,7 +39,7 @@ export function p2idVerifier(
 
 export interface P2IDAddressInput {
   identityType: IdentityType | IdentityTypeName;
-  /** The identity as the user linked it, e.g. "you@example.com". Case does not matter. */
+  /** Identity value, e.g. "you@example.com". Normalization depends on the identity type. */
   identityValue: string;
   /** Address scheme; defaults to the current one (`P2ID_SCHEME`). Pass an older one to find an address issued under it. */
   scheme?: P2IDSchemeName | string;

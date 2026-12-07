@@ -34,6 +34,5 @@ yarn workspace @pvium/p2id-verifier test
 `sync --solana` also copies the sample proof to `test/fixtures/solana/` and records the Solana
 program id (`zkVerifier`) from the environment's keypair. The build refuses a key whose hash or
 program differs from what `@pvium/p2id-core` records as deployed for that environment and version
-(`p2id.json`, `solana.verifiers`), so the SDK never verifies under a key the chain does not use.
-The sandbox key is single-party until the devnet deployment is recorded; the production key comes
-from the phase-2 ceremony.
+(`p2id.json`, `solana.verifiers`), to check the bundled keys against the recorded deployments.
+Sandbox keys come from single-party setup; production keys come from the phase-2 ceremony.

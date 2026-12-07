@@ -37,14 +37,9 @@ export interface Attestation {
 }
 
 /**
- * Who is trusted to have signed the token behind an attestation.
- *
- * - `AttestationSigner.Production` / `AttestationSigner.Sandbox` (or the strings `'production'` /
- *   `'sandbox'`): Pvium's Privy apps, keys pinned in the SDK, JWKS consulted only for a key
- *   rotated in after this release (see environments.ts).
- * - a JWKS URL (`https://…/jwks.json`) or `{ jwksUrl }`: any JWKS; every P-256 key it serves
- *   is accepted. For self-hosted provers under your own Privy app.
- * - a SPKI PEM string, or raw `{ x, y }`: one specific key.
+ * Trusted token-signing keys: a Pvium environment preset, a JWKS URL or `{ jwksUrl }`,
+ * a SPKI PEM string, or a P-256 public key `{ x, y }`.
+ * Presets use pinned keys and query JWKS for unknown keys; see environments.ts.
  */
 export type Signer = AttestationSigner | PviumEnvironmentName | string | { jwksUrl: string } | P256PublicKey;
 
@@ -74,11 +69,7 @@ export type VerifyIdentityResult =
     }
   | { valid: false; reason: string };
 
-/**
- * Does this attestation prove that `identityValue` (of `identityType`) and `attestation.wallet`
- * belong to the same Privy user, signed by `signer`? On success the wallet is returned as a
- * trusted value together with the attestation time.
- */
+/** Verify the proof, trusted token signer, requested identity and wallet binding. */
 export async function verifyIdentity(input: VerifyIdentityInput): Promise<VerifyIdentityResult> {
   return verifyIdentityFor(input, CIRCUIT_VERSIONS);
 }
@@ -108,9 +99,7 @@ interface SolanaCandidate {
 }
 
 /**
- * Which bundled Solana verifying keys may have produced `att`, or why none can. A key belongs to
- * one environment's trusted setup, so a signer naming an environment restricts the keys to it: a
- * proof under the sandbox setup never backs a production attestation.
+ * Select bundled Solana keys by version, vk hash and, for environment presets, environment.
  */
 export function solanaCandidates(att: Attestation, supported: readonly number[], signer: Signer, custom?: Uint8Array): SolanaCandidate[] | string {
   const versions = att.circuitVersion === undefined ? [...supported].reverse() : [att.circuitVersion];
