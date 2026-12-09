@@ -22,7 +22,10 @@ Response, about 15 KB:
   "circuitVersion": 1, "vkHash": "0x…", "kid": "…" }
 ```
 
-`version` defaults to the service's circuit version. Each instance serves one version and
+`identityValue` is matched against the token's linked accounts: case-insensitively for the
+case-insensitive identity types (emails, usernames; the circuit lowercases those before hashing)
+and exactly otherwise. A `wallet` is matched exactly, except that an EVM `0x…` address may use
+any checksum casing. `version` defaults to the service's circuit version. Each instance serves one version and
 returns 400 for a different requested version. Store `circuitVersion` with the attestation and
 use the matching verifier release or contract. `issuedAt` is the token's issue time, not the
 time the proof was generated.

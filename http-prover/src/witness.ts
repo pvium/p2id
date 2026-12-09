@@ -68,6 +68,19 @@ export interface AccountRef {
 const esc = (s: string) => `\\"${s}\\"`; // \"s\"
 
 /** Offsets of the flat account object inside linked_accounts with the given escaped type and key/value. */
+/** ASCII-lowercase a byte string (A-Z only, every other byte untouched), as the circuit does. */
+function asciiLower(bytes: Buffer): Buffer {
+  const out = Buffer.from(bytes);
+  for (let i = 0; i < out.length; i++) if (out[i] >= 0x41 && out[i] <= 0x5a) out[i] += 0x20;
+  return out;
+}
+
+/**
+ * Offsets of the flat account object inside linked_accounts with the given escaped type and
+ * key/value. With `caseInsensitive` the value is matched ASCII-case-insensitively (the circuit
+ * lowercases such values before hashing, so `FUNDZ_2` in the token is the identity `fundz_2`);
+ * the offsets always point at the token's own bytes.
+ */
 export function locateAccount(
   payload: Buffer,
   laValueStart: number,
@@ -75,9 +88,13 @@ export function locateAccount(
   typeName: string,
   key: string,
   value: string,
+  caseInsensitive = false,
 ): AccountRef {
   const typePat = Buffer.from(`${esc('type')}:${esc(typeName)}`);
   const valuePat = Buffer.from(`${esc(key)}:${esc(value)}`);
+  // Lowercasing keeps every byte in place, so offsets found in the lowered copy hold in the payload.
+  const hay = caseInsensitive ? asciiLower(payload) : payload;
+  const valueNeedle = caseInsensitive ? asciiLower(valuePat) : valuePat;
   let pos = laValueStart;
   for (;;) {
     const acctStart = payload.indexOf(0x7b, pos);
@@ -86,13 +103,13 @@ export function locateAccount(
     }
     const acctEnd = payload.indexOf(0x7d, acctStart);
     if (acctEnd === -1 || acctEnd >= laEnd) throw new InputError('unterminated account object');
-    const obj = payload.subarray(acctStart, acctEnd + 1);
-    if (obj.includes(typePat) && obj.includes(valuePat)) {
+    const obj = hay.subarray(acctStart, acctEnd + 1);
+    if (obj.includes(typePat) && obj.includes(valueNeedle)) {
       return {
         acctStart,
         acctEnd,
         typeIdx: findMember(payload, typePat, acctStart, acctEnd),
-        valueIdx: findMember(payload, valuePat, acctStart, acctEnd),
+        valueIdx: findMember(hay, valueNeedle, acctStart, acctEnd),
       };
     }
     pos = acctEnd + 1;
@@ -125,13 +142,14 @@ export function buildWitness(req: WitnessRequest, lowSSignature: Buffer): BuiltW
   let laEnd = laValueStart;
   while (laEnd < payload.length && inString[laEnd]) laEnd++;
 
-  const acct = locateAccount(payload, laValueStart, laEnd, req.identityType, spec.key, req.identityValue);
+  const acct = locateAccount(payload, laValueStart, laEnd, req.identityType, spec.key, req.identityValue, spec.caseInsensitive);
 
   let wallet: [number, number, number, number, number] = [0, 0, 0, 0, 0];
   if (req.wallet) {
     const w = Buffer.from(req.wallet, 'utf8');
     if (w.length < 1 || w.length > LIMITS.MAX_VALUE_LEN) throw new InputError('wallet length out of range');
-    const ref = locateAccount(payload, laValueStart, laEnd, 'wallet', TYPES.wallet.key, req.wallet);
+    // EVM addresses are lowercased by the circuit (any checksum casing is the same wallet); base58 is not.
+    const ref = locateAccount(payload, laValueStart, laEnd, 'wallet', TYPES.wallet.key, req.wallet, /^0x/i.test(req.wallet));
     wallet = [ref.acctStart, ref.acctEnd, ref.typeIdx, ref.valueIdx, w.length];
   }
 

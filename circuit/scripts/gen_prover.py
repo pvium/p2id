@@ -98,11 +98,17 @@ def identity_hash(type_id: int, value: str, ci: bool) -> bytes:
     return hashlib.sha256(HASH_PREFIX + bytes([type_id]) + v.encode()).digest()
 
 
-def locate_account(payload: bytes, la_value_start: int, la_end: int, type_name: str, key: str, value: bytes):
+def locate_account(payload: bytes, la_value_start: int, la_end: int, type_name: str, key: str, value: bytes, ci: bool = False):
     """Offsets of the flat account object inside linked_accounts whose escaped `type` and
-    `<key>` members equal the given values. Returns (acct_start, acct_end, type_idx, value_idx)."""
+    `<key>` members equal the given values. With `ci` the value is matched ASCII-case-insensitively
+    (the circuit lowercases such values before hashing); the offsets always point at the token's
+    own bytes. Returns (acct_start, acct_end, type_idx, value_idx)."""
     type_pat = b'\\"type\\":\\"' + type_name.encode() + b'\\"'
     value_pat = b'\\"' + key.encode() + b'\\":\\"' + value + b'\\"'
+    # bytes.lower() is ASCII-only and keeps every byte in place, so offsets found in the lowered
+    # copy hold in the payload.
+    hay = payload.lower() if ci else payload
+    value_needle = value_pat.lower() if ci else value_pat
     pos = la_value_start
     while True:
         acct_start = payload.find(b"{", pos, la_end)
@@ -111,13 +117,13 @@ def locate_account(payload: bytes, la_value_start: int, la_end: int, type_name: 
         acct_end = payload.find(b"}", acct_start, la_end)
         if acct_end == -1:
             raise SystemExit("unterminated account object")
-        obj = payload[acct_start:acct_end + 1]
-        if type_pat in obj and value_pat in obj:
+        obj = hay[acct_start:acct_end + 1]
+        if type_pat in obj and value_needle in obj:
             break
         pos = acct_end + 1
     return (acct_start, acct_end,
             find_member(payload, type_pat, acct_start, acct_end),
-            find_member(payload, value_pat, acct_start, acct_end))
+            find_member(hay, value_needle, acct_start, acct_end))
 
 
 P256_N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
@@ -189,7 +195,7 @@ def main():
         la_end += 1  # first byte no longer inside the string = its closing quote
 
     # Locate the identity's account object, and optionally the wallet's, inside that string.
-    acct_start, acct_end, type_idx, value_idx = locate_account(payload, la_value_start, la_end, a.type, key, value)
+    acct_start, acct_end, type_idx, value_idx = locate_account(payload, la_value_start, la_end, a.type, key, value, ci)
     wallet = (0, 0, 0, 0, 0)
     # Public `wallet` input: the EVM address as a field, which the circuit checks against the
     # 0x-hex value it reads from the token. Zero for base58 wallets or no wallet slot.
@@ -199,7 +205,8 @@ def main():
         wv = a.wallet.encode()
         if not 1 <= len(wv) <= MAX_VALUE_LEN:
             raise SystemExit("wallet length out of range")
-        wallet = locate_account(payload, la_value_start, la_end, "wallet", wkey, wv) + (len(wv),)
+        # EVM addresses are lowercased by the circuit (any checksum casing is the same wallet); base58 is not.
+        wallet = locate_account(payload, la_value_start, la_end, "wallet", wkey, wv, a.wallet.lower().startswith("0x")) + (len(wv),)
         if a.wallet.lower().startswith("0x"):
             if len(a.wallet) != 42:
                 raise SystemExit("EVM wallet must be 0x + 40 hex chars")
