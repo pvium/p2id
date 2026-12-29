@@ -147,15 +147,20 @@ describe('P2IDVaultV2 release: registration, new vaults, existing vaults upgradi
     const contractPayer = await ethers.deployContract('MockContractPayer');
     await token.mint(contractPayer.target, 100n);
     await expect(contractPayer.pay(vault.target, refunder.address, V, T, 100n, DAY))
-      .to.emit(vault, 'Funded').withArgs(0, contractPayer.target, T, 100n, V, Z, DAY, 0, Z);
+      .to.emit(vault, 'Funded').withArgs(0, contractPayer.target, T, 100n, V, Z, DAY, 0, Z)
+      .and.to.emit(vault, 'FundedWithRefunder').withArgs(0, refunder.address);
     await expect(contractPayer.payNative(vault.target, refunder.address, V, DAY, { value: ethers.parseEther('1') }))
-      .to.emit(vault, 'Funded').withArgs(1, contractPayer.target, NATIVE, ethers.parseEther('1'), V, Z, DAY, 0, Z);
+      .to.emit(vault, 'Funded').withArgs(1, contractPayer.target, NATIVE, ethers.parseEther('1'), V, Z, DAY, 0, Z)
+      .and.to.emit(vault, 'FundedWithRefunder').withArgs(1, refunder.address);
     // an EOA may name a refunder too; plain fund, a zero refunder and the factory path all keep the payer
     await mintAndApprove(payer, vault.target, 100n);
     await expect(vault.connect(payer).fundWithRefunder(V, T, 50n, Z, DAY, refunder.address, Z))
-      .to.emit(vault, 'Funded').withArgs(2, payer.address, T, 50n, V, Z, DAY, 0, Z);
-    await vault.connect(payer).fund(T, 20n, Z, DAY, Z);
-    await vault.connect(payer).fundWithRefunder(V, T, 30n, Z, DAY, ethers.ZeroAddress, Z);
+      .to.emit(vault, 'Funded').withArgs(2, payer.address, T, 50n, V, Z, DAY, 0, Z)
+      .and.to.emit(vault, 'FundedWithRefunder').withArgs(2, refunder.address);
+    await expect(vault.connect(payer).fund(T, 20n, Z, DAY, Z))
+      .to.not.emit(vault, 'FundedWithRefunder');
+    await expect(vault.connect(payer).fundWithRefunder(V, T, 30n, Z, DAY, ethers.ZeroAddress, Z))
+      .to.not.emit(vault, 'FundedWithRefunder');
     await mintAndApprove(payer, factory.target, 10n);
     await factory.connect(payer).fund(ID_NEW, T, 10n, Z, DAY, Z);
     expect(await Promise.all([0, 1, 2, 3, 4, 5].map((i) => vault.depositRefunder(i))))

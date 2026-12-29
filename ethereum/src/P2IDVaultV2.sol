@@ -554,6 +554,7 @@ contract P2IDVaultV2 is IP2IDVaultV2 {
         );
         if (refundAddress != address(0)) {
             depositRefunder[depositId] = refundAddress;
+            emit FundedWithRefunder(depositId, refundAddress);
         }
 
         return depositId;

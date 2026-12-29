@@ -1,0 +1,131 @@
+{
+  "address": "FQ51ikftSGhDHtJvcdXE6gtHu3P26wMvuyoBBSvYcHC2",
+  "metadata": {
+    "name": "p2id_solana_verifier",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "P2ID verifier for circuit v2: implements the verifier interface in front of a Sunspot-generated Groth16 verifier"
+  },
+  "instructions": [
+    {
+      "name": "verify",
+      "docs": [
+        "`proof` is the Groth16 proof followed by the serialized public witness, exactly the bytes the",
+        "Sunspot program takes. Fails unless the proof is genuine; returns what it attests."
+      ],
+      "discriminator": [
+        133,
+        161,
+        141,
+        48,
+        120,
+        198,
+        88,
+        150
+      ],
+      "accounts": [
+        {
+          "name": "zk_verifier"
+        },
+        {
+          "name": "zk_verifier_data"
+        }
+      ],
+      "args": [
+        {
+          "name": "proof",
+          "type": "bytes"
+        }
+      ],
+      "returns": {
+        "defined": {
+          "name": "Attestation"
+        }
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidPayload",
+      "msg": "Proof payload is not a Groth16 proof followed by an 11-input public witness"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidPublicWitness",
+      "msg": "Public witness has an unexpected layout"
+    },
+    {
+      "code": 6002,
+      "name": "WrongZkVerifier",
+      "msg": "Not the ZK verifier program this verifier fronts"
+    },
+    {
+      "code": 6003,
+      "name": "ZkVerifierNotImmutable",
+      "msg": "ZK verifier program is not immutable"
+    },
+    {
+      "code": 6004,
+      "name": "ProofRejected",
+      "msg": "Proof is not valid"
+    }
+  ],
+  "types": [
+    {
+      "name": "Attestation",
+      "docs": [
+        "What a genuine proof attests. Every hash is `sha256(\"p2id.identity.v1\" || type || value)` as the",
+        "circuit computes it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "signer_key",
+            "docs": [
+              "The P-256 key that signed the identity token the proof was made from."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          },
+          {
+            "name": "identity_hash",
+            "docs": [
+              "Hash of the identity the token names: the vault it opens."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "wallet_hash",
+            "docs": [
+              "Hash of the wallet the token names (type 12, the base58 address): where the owner is paid."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "iat",
+            "docs": [
+              "Issue time of the token, Unix seconds."
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 // and compares the attestation it returns with the file. This is the whole on-chain verification path
 // (adapter -> Sunspot Groth16 verifier) without a vault, so it needs no alpha approval and no funds.
 import { createHash } from 'crypto';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { AnchorProvider, Idl, Program, Wallet } from '@coral-xyz/anchor';
 import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction } from '@solana/web3.js';
@@ -63,7 +63,11 @@ async function main() {
       zkVerifier = Keypair.fromSecretKey(Uint8Array.from(kp)).publicKey;
     }
   }
-  const idl = JSON.parse(readFileSync(join(ROOT, 'target', 'idl', `${circuit.verifierProgram}.json`), 'utf8')) as Idl;
+  // A fresh `anchor build` (target/idl) when there is one, else the committed IDL of this cluster.
+  const builtIdl = join(ROOT, 'target', 'idl', `${circuit.verifierProgram}.json`);
+  const idl = JSON.parse(
+    readFileSync(existsSync(builtIdl) ? builtIdl : join(ROOT, 'idl', cluster.name, `${circuit.verifierProgram}.json`), 'utf8'),
+  ) as Idl;
   const verifier: any = new Program(idl, provider);
   const zkProgramData = PublicKey.findProgramAddressSync([zkVerifier.toBytes()], BPF_LOADER_UPGRADEABLE)[0];
 

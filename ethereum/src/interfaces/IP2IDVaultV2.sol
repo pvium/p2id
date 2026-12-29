@@ -9,6 +9,11 @@ import {IP2IDVault} from "./IP2IDVault.sol";
 ///         implementation does not expose these entries (the calls revert with no data), so a
 ///         caller must check the proxy's implementation() before relying on them.
 interface IP2IDVaultV2 is IP2IDVault {
+    /// @notice A refunder was named for a deposit at funding time. Emitted alongside Funded (same
+    ///         depositId) only when fundWithRefunder records a non-zero refundAddress; deposits
+    ///         without it keep the funder as refunder, as Funded alone implies.
+    event FundedWithRefunder(uint256 indexed depositId, address indexed refundAddress);
+
     /// @notice Fund under `verifier` and name `refundAddress` as the refunder: the one account that may
     ///         refund the deposit after its window, and the one paid. address(0) names the caller.
     ///         The caller stays the funder of record (Funded.funder, constraint reservation); only the
