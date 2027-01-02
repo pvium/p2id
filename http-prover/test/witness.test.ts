@@ -37,6 +37,9 @@ for (const [type, value, wallet] of [
   ['github_oauth', 'dephizee', 'EXnVUEeELHiYynvjoQ9YhgxfMSDJC6tJm7VkFQY2b8Wj'],
   ['email', 'test-9988@privy.io', undefined],
   ['wallet', '0x899BA183F2c55BF9C627D9Af2984fbdED2E64311', '0xdA90b3C11F5AA8698F5D9356f29541D46E32840d'],
+  // Case-insensitive types are located in any spelling; the witness still carries the token's bytes.
+  ['github_oauth', 'DEPHIZEE', 'EXnVUEeELHiYynvjoQ9YhgxfMSDJC6tJm7VkFQY2b8Wj'],
+  ['email', 'TEST-9988@Privy.IO', '0xa01b6e60d51edb3feb9f86a62b846f4f90070f98'],
 ] as const) {
   test(`witness matches gen_prover.py byte for byte: ${type} ${value} ${wallet ?? '(no wallet)'}`, async () => {
     const { toml, iat } = await tsToml(type, value, wallet);
@@ -44,6 +47,19 @@ for (const [type, value, wallet] of [
     assert.equal(iat, 1789240094);
   });
 }
+
+test('the request spelling of a case-insensitive value does not change the witness', async () => {
+  const lower = await tsToml('github_oauth', 'dephizee', 'EXnVUEeELHiYynvjoQ9YhgxfMSDJC6tJm7VkFQY2b8Wj');
+  const upper = await tsToml('github_oauth', 'DEPHIZEE', 'EXnVUEeELHiYynvjoQ9YhgxfMSDJC6tJm7VkFQY2b8Wj');
+  assert.equal(upper.toml, lower.toml);
+  // A base58 wallet is case-sensitive: a different spelling is a different, unlinked wallet.
+  const token = parseToken(jwt);
+  const signer = await authenticate(token, { pemFile });
+  await assert.rejects(
+    async () => buildWitness({ token, signer, identityType: 'github_oauth', identityValue: 'dephizee', wallet: 'EXnVUEeELHiYynvjoQ9YhgxfMSDJC6tJm7VkFQY2b8Wj'.toLowerCase() }, normalizeLowS(token.signature)),
+    /no linked account with type=wallet/,
+  );
+});
 
 test('rejects an identity or wallet that is not linked, before any proving', async () => {
   const token = parseToken(jwt);

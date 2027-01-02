@@ -33,6 +33,13 @@ describe('vault implementation storage layout', function () {
     expect(errors(compareLayouts(current.layout, candidate.layout))).to.deep.equal([]);
   });
 
+  it('P2IDVaultV3 preserves the original snapshot, the base vault layout and the V2 layout', () => {
+    const candidate = readContract(root, 'P2IDVaultV3');
+    expect(errors(validateImplementation(snapshot, candidate))).to.deep.equal([]);
+    for (const base of ['src/P2IDVault.sol:P2IDVault', 'P2IDVaultV2'])
+      expect(errors(compareLayouts(readContract(root, base).layout, candidate.layout)), base).to.deep.equal([]);
+  });
+
   it('a variable inserted, retyped or removed is an error; a rename is a warning', () => {
     const shifted: Layout = JSON.parse(JSON.stringify(snapshot));
     shifted.storage = [{ label: 'inserted', slot: '0', offset: 0, type: 't_uint256', contract: 'X' }, ...shifted.storage.map((v) => ({ ...v, slot: String(Number(v.slot) + 1) }))];

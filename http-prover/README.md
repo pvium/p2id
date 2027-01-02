@@ -16,7 +16,10 @@ produce Groth16 proofs.
 { "identityType": "email", "identityValue": "you@example.com", "jwt": "<privy identity token>", "wallet": "0x…", "version": 1, "network": "ethereum" }
 ```
 
-`network` accepts `ethereum` or `solana` (case-insensitive). It defaults to `ethereum` for
+`identityValue` is matched against the token's linked accounts: case-insensitively for the
+case-insensitive identity types (emails, usernames; the circuit lowercases those before hashing)
+and exactly otherwise. A `wallet` is matched exactly, except that an EVM `0x…` address may use
+any checksum casing. `network` accepts `ethereum` or `solana` (case-insensitive). It defaults to `ethereum` for
 existing callers. Ethereum `publicInputs` contains 11 fields of 32 bytes each. For Solana,
 `publicInputs` is the base64 encoding of Sunspot's complete `.pw` public-witness file, and
 `publicWitness` is an alias of the same bytes for Solana verifiers that expect that field alongside

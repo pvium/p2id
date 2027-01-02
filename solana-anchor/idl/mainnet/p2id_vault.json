@@ -1,0 +1,1395 @@
+{
+  "address": "Cp9tjetuYt9yJokxjBUWXtMDwPXQNmCnyaqWVn22BZ4p",
+  "metadata": {
+    "name": "p2id_vault",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "P2ID vault implementation v1: verifies identity proofs and drives the router (EVM P2IDVaultV2)"
+  },
+  "instructions": [
+    {
+      "name": "claim_sol",
+      "docs": [
+        "Pay SOL deposit `id` to `owner`: the wallet a registered proof names (`proof_buffer` with its",
+        "`registerer`, see `register_proof`), or the cached owner when no buffer is given. Anyone may",
+        "submit it (EVM refreshProofAndSweep / sweep). A constrained deposit needs an ed25519",
+        "instruction by a constraint signer earlier in the transaction; the router checks it. With a",
+        "proof, the accounts the verifier needs follow as remaining accounts, and the buffer is closed",
+        "afterwards, its rent returned to the registerer."
+      ],
+      "discriminator": [
+        139,
+        113,
+        179,
+        189,
+        190,
+        30,
+        132,
+        195
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "verifier_config",
+            "vault"
+          ]
+        },
+        {
+          "name": "verifier_config"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "deposit",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "writable": true
+        },
+        {
+          "name": "verifier_program"
+        },
+        {
+          "name": "policy",
+          "writable": true
+        },
+        {
+          "name": "policy_program"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "impl_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  105,
+                  109,
+                  112,
+                  108,
+                  45,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "router_program",
+          "address": "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84"
+        },
+        {
+          "name": "proof_buffer",
+          "docs": [
+            "The registered proof to present (see `register_proof`); none pays the cached owner."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "registerer",
+          "writable": true,
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "claim_token",
+      "docs": [
+        "Pay SPL-token deposit `id` to `owner`'s associated token account (created if needed, rent",
+        "paid by `payer`). Same authorization and proof handling as claim_sol. Remaining accounts: the",
+        "verifier's accounts first (with a registered proof), then any the mint's transfer hook needs;",
+        "both calls receive the whole list and take what they declare."
+      ],
+      "discriminator": [
+        116,
+        206,
+        27,
+        191,
+        166,
+        19,
+        0,
+        73
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "verifier_config",
+            "vault"
+          ]
+        },
+        {
+          "name": "verifier_config"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "deposit",
+          "writable": true
+        },
+        {
+          "name": "vault_mint",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Pays rent for token accounts created here; any key (a relayer)."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner"
+        },
+        {
+          "name": "verifier_program"
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true
+        },
+        {
+          "name": "owner_token_account",
+          "writable": true
+        },
+        {
+          "name": "policy",
+          "writable": true
+        },
+        {
+          "name": "policy_program"
+        },
+        {
+          "name": "policy_mint",
+          "writable": true
+        },
+        {
+          "name": "policy_token_account",
+          "writable": true
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "impl_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  105,
+                  109,
+                  112,
+                  108,
+                  45,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "router_program",
+          "address": "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "proof_buffer",
+          "docs": [
+            "The registered proof to present (see `register_proof`); none pays the cached owner."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "registerer",
+          "writable": true,
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "close_proof",
+      "docs": [
+        "Return a registered proof's rent to its registerer without presenting it (e.g. it went stale)."
+      ],
+      "discriminator": [
+        64,
+        76,
+        168,
+        8,
+        126,
+        109,
+        164,
+        179
+      ],
+      "accounts": [
+        {
+          "name": "registerer",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "proof_buffer"
+          ]
+        },
+        {
+          "name": "proof_buffer",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "fund_sol",
+      "docs": [
+        "Record a SOL deposit under the verifier whose config is passed (EVM P2IDVaultV2 fund /",
+        "fundWith / fundWithRefunder in one: any allowed verifier; `refunder`, when given, is the one",
+        "account that may refund after the window and is paid; `reference` is emitted only)."
+      ],
+      "discriminator": [
+        156,
+        129,
+        219,
+        34,
+        161,
+        214,
+        231,
+        56
+      ],
+      "accounts": [
+        {
+          "name": "factory"
+        },
+        {
+          "name": "verifier_config"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "deposit",
+          "writable": true
+        },
+        {
+          "name": "policy"
+        },
+        {
+          "name": "policy_program"
+        },
+        {
+          "name": "funder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "impl_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  105,
+                  109,
+                  112,
+                  108,
+                  45,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "router_program",
+          "address": "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "constraint",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "refund_window",
+          "type": "i64"
+        },
+        {
+          "name": "refunder",
+          "type": {
+            "option": "pubkey"
+          }
+        },
+        {
+          "name": "reference",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fund_token",
+      "docs": [
+        "Record a token deposit (classic SPL Token or Token-2022); same terms as fund_sol. For a",
+        "transfer-hook mint, append the hook's extra accounts as remaining accounts."
+      ],
+      "discriminator": [
+        97,
+        117,
+        153,
+        75,
+        80,
+        119,
+        17,
+        52
+      ],
+      "accounts": [
+        {
+          "name": "factory"
+        },
+        {
+          "name": "verifier_config"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "deposit",
+          "writable": true
+        },
+        {
+          "name": "vault_mint",
+          "writable": true
+        },
+        {
+          "name": "policy"
+        },
+        {
+          "name": "policy_program"
+        },
+        {
+          "name": "funder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "impl_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  105,
+                  109,
+                  112,
+                  108,
+                  45,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "funder_token_account",
+          "writable": true
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true
+        },
+        {
+          "name": "router_program",
+          "address": "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "constraint",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "refund_window",
+          "type": "i64"
+        },
+        {
+          "name": "refunder",
+          "type": {
+            "option": "pubkey"
+          }
+        },
+        {
+          "name": "reference",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "refresh_proof",
+      "docs": [
+        "Verify an identity proof under any allowed verifier and update the owner cache without",
+        "paying anything out (EVM refreshProof). `owner` is the wallet the proof names. The proof is",
+        "`proof`, or, when that is empty, the payload of a `register_proof` buffer (`proof_buffer`,",
+        "with its `registerer`); the buffer is closed afterwards and its rent returned to the",
+        "registerer. Accounts the verifier needs follow as remaining accounts."
+      ],
+      "discriminator": [
+        151,
+        208,
+        27,
+        162,
+        115,
+        209,
+        184,
+        5
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault",
+            "verifier_config"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "verifier_config"
+        },
+        {
+          "name": "owner"
+        },
+        {
+          "name": "verifier_program"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "impl_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  105,
+                  109,
+                  112,
+                  108,
+                  45,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "router_program",
+          "address": "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84"
+        },
+        {
+          "name": "proof_buffer",
+          "docs": [
+            "The registered proof, when `proof` is empty; checked in `registered_proof` and closed."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "registerer",
+          "writable": true,
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "proof",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "register_proof",
+      "docs": [
+        "Store an identity proof for a later `refresh_proof`, in its own transaction. The buffer is",
+        "PDA([\"p2id.proof.v1\", registerer, sha256(payload)]): its address commits to who paid its rent",
+        "and exactly what it holds, and `refresh_proof` re-derives it from the stored payload before",
+        "using it. Anyone may register; the registerer gets the rent back when the proof is presented",
+        "or through `close_proof`."
+      ],
+      "discriminator": [
+        43,
+        48,
+        52,
+        243,
+        220,
+        114,
+        88,
+        200
+      ],
+      "accounts": [
+        {
+          "name": "registerer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "proof_buffer",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  112,
+                  114,
+                  111,
+                  111,
+                  102,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "registerer"
+              },
+              {
+                "kind": "arg",
+                "path": "payload_hash"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "payload_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "payload",
+          "type": "bytes"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "ProofBuffer",
+      "discriminator": [
+        71,
+        133,
+        225,
+        94,
+        9,
+        130,
+        40,
+        161
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "WrongFactory",
+      "msg": "Wrong factory for this vault"
+    },
+    {
+      "code": 6001,
+      "name": "WrongVault",
+      "msg": "Deposit does not belong to this vault"
+    },
+    {
+      "code": 6002,
+      "name": "DepositConsumed",
+      "msg": "Deposit was already consumed"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidIdentityHash",
+      "msg": "Invalid identity hash"
+    },
+    {
+      "code": 6004,
+      "name": "VerifierNotAllowed",
+      "msg": "Verifier is not allowed by the factory"
+    },
+    {
+      "code": 6005,
+      "name": "WrongVerifierConfig",
+      "msg": "Verifier config does not belong to this verifier"
+    },
+    {
+      "code": 6006,
+      "name": "VerifierMismatch",
+      "msg": "Verifier program does not match the pinned deposit verifier"
+    },
+    {
+      "code": 6007,
+      "name": "InvalidWallet",
+      "msg": "Proof wallet does not match the destination"
+    },
+    {
+      "code": 6008,
+      "name": "ProofNotFresh",
+      "msg": "Proof is stale: older than the newest proof this vault has seen"
+    },
+    {
+      "code": 6009,
+      "name": "ProofFromFuture",
+      "msg": "Proof issue time is in the future"
+    },
+    {
+      "code": 6010,
+      "name": "UnknownSignerKey",
+      "msg": "Proof was produced from a token signed by a key this verifier does not accept"
+    },
+    {
+      "code": 6011,
+      "name": "ProofVerificationFailed",
+      "msg": "Verifier rejected the proof"
+    },
+    {
+      "code": 6012,
+      "name": "InvalidAttestation",
+      "msg": "Verifier returned no attestation: not a P2ID verifier"
+    },
+    {
+      "code": 6013,
+      "name": "VerifierNotExecutable",
+      "msg": "Verifier program is not executable"
+    },
+    {
+      "code": 6014,
+      "name": "PayloadTooLarge",
+      "msg": "Proof payload exceeds the transaction-safe limit"
+    },
+    {
+      "code": 6015,
+      "name": "EmptyProof",
+      "msg": "Proof is empty"
+    },
+    {
+      "code": 6016,
+      "name": "AmbiguousProof",
+      "msg": "Give the proof inline or as a registered buffer with its registerer, not both"
+    },
+    {
+      "code": 6017,
+      "name": "WrongRegisterer",
+      "msg": "The registered proof belongs to another registerer"
+    },
+    {
+      "code": 6018,
+      "name": "ProofBufferMismatch",
+      "msg": "The registered proof does not match its address or hash"
+    }
+  ],
+  "types": [
+    {
+      "name": "Deposit",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "funder",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "constraint",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "refund_window",
+            "type": "i64"
+          },
+          {
+            "name": "funded_at",
+            "type": "i64"
+          },
+          {
+            "name": "consumed",
+            "type": "bool"
+          },
+          {
+            "name": "refunder",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "reference",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Factory",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "authority",
+            "docs": [
+              "Administers verifiers, policy, signer keys, constraint signers and implementations.",
+              "Transferred in two steps."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "seed_authority",
+            "docs": [
+              "The authority this factory was created for: a seed of this PDA",
+              "(`[FACTORY_SEED, SCHEME_VERSION, seed_authority, params_hash]`); never changes."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "params_hash",
+            "docs": [
+              "sha256 commitment to every other initialize_factory argument; also a seed of this PDA, so the",
+              "only factory anyone can create at this address is the one with exactly these values."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "pending_authority",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "scheme_version",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "ns_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "default_verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_verifier_eta",
+            "type": "i64"
+          },
+          {
+            "name": "policy",
+            "docs": [
+              "The fee policy: a `PolicyConfig` account of the p2id_policy program (or a successor with the",
+              "same instruction interface), which quotes the rate at funding and books fees at settlement.",
+              "Changed through propose_policy / activate_policy after `policy_change_delay`, so a new rate,",
+              "being a new policy address, always carries public notice (EVM: proposePolicy → activatePolicy)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_policy",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_policy_eta",
+            "type": "i64"
+          },
+          {
+            "name": "policy_change_delay",
+            "type": "i64"
+          },
+          {
+            "name": "verifier_change_delay",
+            "type": "i64"
+          },
+          {
+            "name": "min_refund_window",
+            "type": "i64"
+          },
+          {
+            "name": "max_refund_window",
+            "type": "i64"
+          },
+          {
+            "name": "default_implementation",
+            "docs": [
+              "Implementation program new vaults start on (EVM defaultImplementation)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "implementations",
+            "docs": [
+              "Implementation programs a vault owner may move their vault to (EVM isRegistered). Only the",
+              "factory authority adds to this list, after `implementation_change_delay` notice; nothing",
+              "removes from it, so a vault never loses the implementation its owner chose."
+            ],
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "proposed_implementation",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_implementation_eta",
+            "type": "i64"
+          },
+          {
+            "name": "proposed_implementation_make_default",
+            "type": "bool"
+          },
+          {
+            "name": "implementation_change_delay",
+            "type": "i64"
+          },
+          {
+            "name": "alpha_attester",
+            "docs": [
+              "ed25519 key whose signature approves payouts under a verifier that is in alpha (EVM",
+              "defaultAttester): the backend, which knows which wallet each identity authenticated with and",
+              "so can refuse what a flawed circuit would let through. It can withhold, never move funds."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "alpha_epoch",
+            "docs": [
+              "Signed into every alpha approval; bumped when the attester or any verifier's alpha mode",
+              "changes, so approvals already handed out stop working (EVM alphaEpoch)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                128
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProofBuffer",
+      "docs": [
+        "An identity proof registered for a later `refresh_proof` (see `register_proof`)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "registerer",
+            "docs": [
+              "Paid the rent; receives it back when the buffer is closed."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "payload_hash",
+            "docs": [
+              "sha256(payload); a seed of this account."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "payload",
+            "docs": [
+              "The proof as `refresh_proof` takes it (for Sunspot: proof || public witness)."
+            ],
+            "type": "bytes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vault",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "factory",
+            "type": "pubkey"
+          },
+          {
+            "name": "identity_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "ns_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "owner",
+            "docs": [
+              "Wallet of the newest accepted proof; receives proofless settlements while the cache is current."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "latest_proof_iat",
+            "type": "i64"
+          },
+          {
+            "name": "owner_revision",
+            "type": "u64"
+          },
+          {
+            "name": "owner_verifier",
+            "docs": [
+              "Verifier the cached owner was proven under; a deposit is paid only if it pins this verifier."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "owner_key_set_revision",
+            "docs": [
+              "verifier_config.key_set_revision when the owner was cached; a signer-key removal invalidates the cache."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "deposit_seq",
+            "type": "u64"
+          },
+          {
+            "name": "tracked_sol",
+            "docs": [
+              "Lamports held for unconsumed SOL deposits; anything above rent + this is untracked."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "implementation",
+            "docs": [
+              "The implementation program whose authority PDA may fund and settle this vault (EVM: the",
+              "implementation a vault proxy points at). Set from factory.default_implementation at deploy;",
+              "only the cached owner moves it, and only to a registered implementation."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                128
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "VerifierConfig",
+      "docs": [
+        "What the EVM stack keeps in PviumVerifier and PviumIdentity, per verifier program: whether the",
+        "factory accepts it, which circuit it verifies, the Privy keys a token must be signed by, and the",
+        "constraint signers. The Sunspot verifier program itself is stateless. Created by propose_verifier",
+        "(or initialize_factory for the first), administered by the factory authority. Deposits pin a",
+        "verifier, so a settlement is checked against the deposit's config."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "factory",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "allowed",
+            "docs": [
+              "False until activated, and again after revoke_verifier. Deposits pinned to a verifier that is",
+              "no longer allowed can only be refunded."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "circuit_version",
+            "type": "u16"
+          },
+          {
+            "name": "vk_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "signer_keys",
+            "docs": [
+              "P-256 keys (x || y) a proof's token must have been signed by; public inputs 2-5 of the",
+              "circuit name the key and the ZK proof binds the token signature to it. Additions wait",
+              "SIGNER_KEY_DELAY, removals are immediate (EVM PviumIdentity)."
+            ],
+            "type": {
+              "vec": {
+                "array": [
+                  "u8",
+                  64
+                ]
+              }
+            }
+          },
+          {
+            "name": "proposed_signer_key",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          },
+          {
+            "name": "proposed_signer_key_eta",
+            "type": "i64"
+          },
+          {
+            "name": "key_set_revision",
+            "docs": [
+              "Incremented by remove_signer_key and when a released verifier re-enters alpha; owner caches",
+              "built under an older revision are stale (EVM ownerRevision + alphaRevision)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "alpha",
+            "docs": [
+              "While true, every payout under this verifier needs the factory's alpha attester to have",
+              "approved it earlier in the transaction (EVM isAlpha(vkHash): a new verifier is in alpha until",
+              "the authority releases it with set_alpha(false))."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "constraint_signers",
+            "docs": [
+              "ed25519 keys whose signature over CONSTRAINT_PREFIX || factory || commitment releases a",
+              "constrained deposit funded under this verifier. Managed immediately (EVM setConstraintSigner)."
+            ],
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

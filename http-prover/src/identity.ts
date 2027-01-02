@@ -1,18 +1,22 @@
-/** Privy linked-account types the circuit understands. Must match circuit/src/identity.nr. */
+/**
+ * Privy linked-account types the circuit understands. Must match circuit/src/identity.nr, including
+ * `caseInsensitive` (its CASE_INSENSITIVE table): those values are ASCII-lowercased before hashing,
+ * so a request may spell them in any case and the account is located case-insensitively.
+ */
 export const TYPES = {
-  email: { id: 0, key: 'address' },
-  phone: { id: 1, key: 'number' },
-  google_oauth: { id: 2, key: 'email' },
-  twitter_oauth: { id: 3, key: 'username' },
-  discord_oauth: { id: 4, key: 'username' },
-  github_oauth: { id: 5, key: 'username' },
-  linkedin_oauth: { id: 6, key: 'email' },
-  apple_oauth: { id: 7, key: 'email' },
-  telegram: { id: 8, key: 'username' },
-  tiktok_oauth: { id: 9, key: 'username' },
-  instagram_oauth: { id: 10, key: 'username' },
-  farcaster: { id: 11, key: 'username' },
-  wallet: { id: 12, key: 'address' },
+  email: { id: 0, key: 'address', caseInsensitive: true },
+  phone: { id: 1, key: 'number', caseInsensitive: false },
+  google_oauth: { id: 2, key: 'email', caseInsensitive: true },
+  twitter_oauth: { id: 3, key: 'username', caseInsensitive: true },
+  discord_oauth: { id: 4, key: 'username', caseInsensitive: true },
+  github_oauth: { id: 5, key: 'username', caseInsensitive: true },
+  linkedin_oauth: { id: 6, key: 'email', caseInsensitive: true },
+  apple_oauth: { id: 7, key: 'email', caseInsensitive: true },
+  telegram: { id: 8, key: 'username', caseInsensitive: true },
+  tiktok_oauth: { id: 9, key: 'username', caseInsensitive: true },
+  instagram_oauth: { id: 10, key: 'username', caseInsensitive: true },
+  farcaster: { id: 11, key: 'username', caseInsensitive: true },
+  wallet: { id: 12, key: 'address', caseInsensitive: false },
 } as const;
 
 export type IdentityTypeName = keyof typeof TYPES;

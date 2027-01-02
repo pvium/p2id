@@ -381,10 +381,12 @@ async function main() {
   const keypairDir =
     envFor('SOL_PROGRAM_KEYPAIR_DIR', environment, { shared: true }) ??
     join(ROOT, 'target', 'deploy');
-  const idlOf = (crate: string) =>
-    JSON.parse(
-      readFileSync(join(ROOT, 'target', 'idl', `${crate}.json`), 'utf8'),
-    ) as Idl;
+  // A fresh `anchor build` (target/idl) when there is one, else the committed IDL of this cluster.
+  const idlOf = (crate: string) => {
+    const built = join(ROOT, 'target', 'idl', `${crate}.json`);
+    const committed = join(ROOT, 'idl', cluster.name, `${crate}.json`);
+    return JSON.parse(readFileSync(existsSync(built) ? built : committed, 'utf8')) as Idl;
+  };
   const programOf = (crate: string, role: ProgramRole) => {
     const kp = loadProgramKey(release, environment, role) ?? keypairFile(join(keypairDir, `${crate}-keypair.json`));
     const declared = (idlOf(crate) as any).address as string;

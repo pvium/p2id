@@ -20,6 +20,11 @@
         "contract": "P2IDVaultV2",
         "label": "vault-v2",
         "makeDefault": true
+      },
+      {
+        "contract": "P2IDVaultV3",
+        "label": "vault-v3",
+        "makeDefault": true
       }
     ]
   },

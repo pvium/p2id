@@ -7,7 +7,9 @@
     "deploy:predict": "ts-node scripts/deploy.ts --predict",
     "deploy:plan": "ts-node scripts/deploy.ts --plan",
     "verify-proof": "ts-node scripts/verify-proof.ts",
-    "keys:derive": "ts-node scripts/derive-program-keys.ts"
+    "keys:derive": "ts-node scripts/derive-program-keys.ts",
+    "idl:update": "ts-node scripts/idl.ts update",
+    "idl:check": "ts-node scripts/idl.ts check"
   },
   "devDependencies": {
     "@coral-xyz/anchor": "0.32.1",

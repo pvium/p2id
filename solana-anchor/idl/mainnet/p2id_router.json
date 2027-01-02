@@ -1,0 +1,5959 @@
+{
+  "address": "9GFEghsmtnbZ1eoKCHgjLKdg7jvh36L44MtY4Epj7g84",
+  "metadata": {
+    "name": "p2id_router",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "P2ID router: the immutable owner of every factory, vault and deposit account; implementations act on them through PDA-gated CPI"
+  },
+  "instructions": [
+    {
+      "name": "accept_authority",
+      "discriminator": [
+        107,
+        86,
+        198,
+        91,
+        33,
+        12,
+        107,
+        160
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "new_authority",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "activate_policy",
+      "discriminator": [
+        92,
+        136,
+        233,
+        14,
+        49,
+        155,
+        229,
+        61
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "activate_signer_key",
+      "discriminator": [
+        62,
+        160,
+        176,
+        93,
+        143,
+        117,
+        186,
+        18
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          },
+          "relations": [
+            "verifier_config"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "verifier_config.verifier",
+                "account": "VerifierConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "activate_verifier",
+      "discriminator": [
+        216,
+        190,
+        32,
+        98,
+        235,
+        36,
+        210,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.proposed_verifier",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        },
+        {
+          "name": "verifier_program"
+        },
+        {
+          "name": "verifier_program_data"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_implementation_proposal",
+      "discriminator": [
+        22,
+        255,
+        24,
+        198,
+        116,
+        84,
+        19,
+        43
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_policy_proposal",
+      "discriminator": [
+        198,
+        9,
+        121,
+        124,
+        203,
+        85,
+        43,
+        8
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_signer_key_proposal",
+      "discriminator": [
+        76,
+        28,
+        212,
+        89,
+        179,
+        2,
+        4,
+        174
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          },
+          "relations": [
+            "verifier_config"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "verifier_config.verifier",
+                "account": "VerifierConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_verifier_proposal",
+      "discriminator": [
+        101,
+        207,
+        180,
+        204,
+        126,
+        147,
+        40,
+        20
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_deposit",
+      "docs": [
+        "Reclaim the rent of a consumed deposit record for the funder who paid it. Permissionless:",
+        "the lamports can only go to the funder, and a deposit id is never reused (EVM has no",
+        "counterpart; there a consumed deposit costs nothing to keep)."
+      ],
+      "discriminator": [
+        200,
+        19,
+        254,
+        192,
+        15,
+        110,
+        209,
+        179
+      ],
+      "accounts": [
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "funder",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "create_deposit_sol",
+      "docs": [
+        "Record a SOL deposit on behalf of the vault's implementation (which passes the funder's",
+        "signature through). The verifier is whichever allowed config is passed; the fee rate is",
+        "quoted from the policy now and frozen into the deposit."
+      ],
+      "discriminator": [
+        67,
+        132,
+        191,
+        222,
+        243,
+        31,
+        253,
+        31
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "docs": [
+            "The verifier this deposit is funded under: any allowed one (the default for plain funding)."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "verifier_config.verifier",
+                "account": "VerifierConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.deposit_seq",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "policy"
+        },
+        {
+          "name": "policy_program"
+        },
+        {
+          "name": "funder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "impl_authority",
+          "docs": [
+            "The implementation's authority PDA, signed through invoke_signed; checked against vault.implementation."
+          ],
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "constraint",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "refund_window",
+          "type": "i64"
+        },
+        {
+          "name": "refunder",
+          "type": {
+            "option": "pubkey"
+          }
+        },
+        {
+          "name": "reference",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_deposit_token",
+      "docs": [
+        "Record a token deposit (classic SPL Token or Token-2022); same terms as create_deposit_sol.",
+        "The recorded amount is what reached the vault's token account, which is less than `amount`",
+        "for a transfer-fee mint. A transfer hook's extra accounts come as remaining accounts."
+      ],
+      "discriminator": [
+        74,
+        249,
+        89,
+        128,
+        136,
+        208,
+        247,
+        120
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "docs": [
+            "The verifier this deposit is funded under: any allowed one (the default for plain funding)."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "verifier_config.verifier",
+                "account": "VerifierConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.deposit_seq",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_mint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  45,
+                  109,
+                  105,
+                  110,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "policy"
+        },
+        {
+          "name": "policy_program"
+        },
+        {
+          "name": "funder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "impl_authority",
+          "docs": [
+            "The implementation's authority PDA, signed through invoke_signed; checked against vault.implementation."
+          ],
+          "signer": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "funder_token_account",
+          "writable": true
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "constraint",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "refund_window",
+          "type": "i64"
+        },
+        {
+          "name": "refunder",
+          "type": {
+            "option": "pubkey"
+          }
+        },
+        {
+          "name": "reference",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "deploy_vault",
+      "docs": [
+        "Create the vault PDA for `identity_hash` under `factory`; permissionless, the payer only funds",
+        "rent. The vault starts on the factory's default implementation."
+      ],
+      "discriminator": [
+        41,
+        91,
+        234,
+        223,
+        0,
+        198,
+        251,
+        170
+      ],
+      "accounts": [
+        {
+          "name": "factory"
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "arg",
+                "path": "identity_hash"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "identity_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize_factory",
+      "docs": [
+        "Create the factory administered by `authority` with the given terms. The authority and a",
+        "commitment to every other argument (`params_hash`, see `factory_params_hash`) are seeds of the",
+        "factory PDA, so whoever submits this instruction and pays the rent can only create the factory",
+        "with exactly these values; different values give an unrelated address. Nobody needs to sign",
+        "but the payer. In production `authority` is a Squads multisig vault. `default_implementation`",
+        "is registered at once and is what new vaults start on."
+      ],
+      "discriminator": [
+        179,
+        64,
+        75,
+        250,
+        39,
+        254,
+        240,
+        178
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "authority"
+              },
+              {
+                "kind": "arg",
+                "path": "params_hash"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "arg",
+                "path": "default_verifier"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Pays the rent; any key. The factory is administered by the `authority` argument, not the payer."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "default_verifier_program"
+        },
+        {
+          "name": "default_verifier_program_data"
+        },
+        {
+          "name": "default_implementation_program"
+        },
+        {
+          "name": "default_implementation_program_data"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "authority",
+          "type": "pubkey"
+        },
+        {
+          "name": "params_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "signer_keys",
+          "type": {
+            "vec": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          }
+        },
+        {
+          "name": "default_verifier",
+          "type": "pubkey"
+        },
+        {
+          "name": "policy",
+          "type": "pubkey"
+        },
+        {
+          "name": "default_implementation",
+          "type": "pubkey"
+        },
+        {
+          "name": "alpha_attester",
+          "type": "pubkey"
+        },
+        {
+          "name": "circuit_version",
+          "type": "u16"
+        },
+        {
+          "name": "vk_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "min_refund_window",
+          "type": "i64"
+        },
+        {
+          "name": "max_refund_window",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "propose_implementation",
+      "docs": [
+        "Announce an implementation program (EVM proposeImplementation). Registrable after the notice;",
+        "replaces any pending proposal. With `make_default`, registration also makes it what new vaults",
+        "start on."
+      ],
+      "discriminator": [
+        5,
+        93,
+        201,
+        221,
+        36,
+        220,
+        179,
+        218
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "program",
+          "type": "pubkey"
+        },
+        {
+          "name": "make_default",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "propose_policy",
+      "docs": [
+        "Announce a new policy (a PolicyConfig account; a new rate is a new address). Takes effect after",
+        "`policy_change_delay` via activate_policy; replaces any pending proposal. Deposits keep the rate",
+        "they were funded with; fees at settlement go to the policy live then (EVM proposePolicy)."
+      ],
+      "discriminator": [
+        76,
+        109,
+        252,
+        233,
+        201,
+        68,
+        11,
+        165
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "policy",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "propose_signer_key",
+      "docs": [
+        "Announce an additional token-signing key (Privy rotation). Activatable after SIGNER_KEY_DELAY;",
+        "replaces any pending key proposal."
+      ],
+      "discriminator": [
+        221,
+        86,
+        212,
+        4,
+        53,
+        151,
+        66,
+        52
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          },
+          "relations": [
+            "verifier_config"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "verifier_config.verifier",
+                "account": "VerifierConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "key",
+          "type": {
+            "array": [
+              "u8",
+              64
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "propose_verifier",
+      "docs": [
+        "Announce a new default verifier (a new circuit version), creating its VerifierConfig with",
+        "the circuit it verifies and the Privy keys it accepts (EVM: deploying PviumIdentity +",
+        "PviumVerifier, then proposeDefaultVerifier). Activatable after the notice. Re-proposing a",
+        "verifier that already has a config keeps that config."
+      ],
+      "discriminator": [
+        224,
+        178,
+        147,
+        224,
+        224,
+        216,
+        55,
+        202
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "arg",
+                "path": "verifier"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "verifier",
+          "type": "pubkey"
+        },
+        {
+          "name": "circuit_version",
+          "type": "u16"
+        },
+        {
+          "name": "vk_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "signer_keys",
+          "type": {
+            "vec": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "refund_sol",
+      "docs": [
+        "Return an unconsumed SOL deposit to its refunder after the refund window: the named refunder",
+        "if the deposit has one, else the funder. Direct, so no implementation can withhold it."
+      ],
+      "discriminator": [
+        158,
+        68,
+        131,
+        114,
+        106,
+        77,
+        56,
+        13
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "caller",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "refund_token",
+      "discriminator": [
+        198,
+        194,
+        93,
+        209,
+        12,
+        211,
+        46,
+        174
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_mint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  45,
+                  109,
+                  105,
+                  110,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "caller",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "caller_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "caller"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "register_implementation",
+      "docs": [
+        "EVM registerImplementation: after the notice, vault owners may move to it. The program must",
+        "be deployed and immutable by then: what owners opt into is code nobody can change."
+      ],
+      "discriminator": [
+        170,
+        169,
+        177,
+        246,
+        148,
+        169,
+        32,
+        138
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        },
+        {
+          "name": "program"
+        },
+        {
+          "name": "program_data"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "remove_signer_key",
+      "docs": [
+        "Stop accepting a key immediately (compromise or retirement) and bump key_set_revision.",
+        "The last key may be removed; the verifier then rejects every proof until a key is added."
+      ],
+      "discriminator": [
+        113,
+        24,
+        245,
+        180,
+        131,
+        105,
+        145,
+        75
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          },
+          "relations": [
+            "verifier_config"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "verifier_config.verifier",
+                "account": "VerifierConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "key",
+          "type": {
+            "array": [
+              "u8",
+              64
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "revoke_verifier",
+      "docs": [
+        "Stop accepting a verifier immediately (EVM policy.approveVerifier(v, false)). The default",
+        "verifier cannot be revoked: propose and activate another one first. Deposits pinned to a",
+        "revoked verifier can only be refunded."
+      ],
+      "discriminator": [
+        241,
+        50,
+        210,
+        153,
+        161,
+        110,
+        90,
+        123
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          },
+          "relations": [
+            "verifier_config"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "verifier_config.verifier",
+                "account": "VerifierConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_alpha",
+      "docs": [
+        "Release a verifier from alpha, or put it back (EVM setAlpha). Every change bumps the epoch;",
+        "going back into alpha also bumps `key_set_revision`, so owners cached from proofs nobody",
+        "vetted while the verifier was released must prove again, now under the attester's eye."
+      ],
+      "discriminator": [
+        50,
+        216,
+        213,
+        111,
+        163,
+        89,
+        212,
+        88
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          },
+          "relations": [
+            "verifier_config"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "verifier_config.verifier",
+                "account": "VerifierConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "enabled",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "set_alpha_attester",
+      "docs": [
+        "Replace the alpha attester at once and bump the epoch, so approvals the old attester signed",
+        "stop working (EVM setDefaultAttester)."
+      ],
+      "discriminator": [
+        250,
+        205,
+        193,
+        9,
+        18,
+        147,
+        82,
+        244
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "attester",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_constraint_signer",
+      "docs": [
+        "Add or remove an ed25519 constraint signer, effective immediately (EVM setConstraintSigner)."
+      ],
+      "discriminator": [
+        77,
+        113,
+        98,
+        118,
+        195,
+        39,
+        83,
+        52
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          },
+          "relations": [
+            "verifier_config"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "verifier_config.verifier",
+                "account": "VerifierConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "signer",
+          "type": "pubkey"
+        },
+        {
+          "name": "allowed",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "set_default_implementation",
+      "docs": [
+        "Make an already registered implementation the default for new vaults, immediately: it has",
+        "had its notice when it was registered."
+      ],
+      "discriminator": [
+        171,
+        66,
+        247,
+        209,
+        135,
+        158,
+        159,
+        157
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "program",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_owner_cache",
+      "docs": [
+        "Record the wallet an identity proof names, after the implementation verified that proof",
+        "under `verifier_config`'s verifier (EVM refreshProof). Never moves funds."
+      ],
+      "discriminator": [
+        218,
+        124,
+        78,
+        41,
+        253,
+        153,
+        36,
+        112
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier_config",
+          "docs": [
+            "The verifier the implementation verified the proof under."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "verifier_config.verifier",
+                "account": "VerifierConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "impl_authority",
+          "docs": [
+            "The implementation's authority PDA, signed through invoke_signed; checked against vault.implementation."
+          ],
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "update",
+          "type": {
+            "defined": {
+              "name": "OwnerUpdate"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "set_vault_implementation",
+      "docs": [
+        "The cached owner moves their vault to another registered implementation (EVM: the owner",
+        "upgrading their proxy). Requires a current owner cache: refresh the proof through the current",
+        "implementation first if it is stale."
+      ],
+      "discriminator": [
+        0,
+        240,
+        148,
+        9,
+        108,
+        129,
+        145,
+        185
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verifier_config",
+          "docs": [
+            "The config the owner was cached under; proves the cache is current."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "vault.owner_verifier",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "docs": [
+            "The cached owner."
+          ],
+          "signer": true
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "implementation",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "settle_sol",
+      "docs": [
+        "Pay SOL deposit `id` to the vault's owner: after applying `owner_update` if the implementation",
+        "verified a proof, or the cached owner as is. The router enforces what no implementation may",
+        "waive: the deposit is unconsumed, the owner was proven under the verifier the deposit pins and",
+        "under the present signer-key set, the constraint (if any) is attested earlier in this",
+        "transaction, and the payout is the amount less the fee frozen at funding."
+      ],
+      "discriminator": [
+        37,
+        38,
+        244,
+        86,
+        65,
+        195,
+        153,
+        30
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "deposit.verifier",
+                "account": "Deposit"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "writable": true
+        },
+        {
+          "name": "policy",
+          "writable": true
+        },
+        {
+          "name": "policy_program"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "impl_authority",
+          "docs": [
+            "The implementation's authority PDA, signed through invoke_signed; checked against vault.implementation."
+          ],
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        },
+        {
+          "name": "owner_update",
+          "type": {
+            "option": {
+              "defined": {
+                "name": "OwnerUpdate"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "settle_token",
+      "docs": [
+        "Pay SPL-token deposit `id` to the owner's associated token account (created if needed, rent",
+        "paid by `payer`). Same authorization as settle_sol."
+      ],
+      "discriminator": [
+        85,
+        39,
+        237,
+        113,
+        69,
+        80,
+        31,
+        15
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "deposit.verifier",
+                "account": "Deposit"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "deposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_mint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  45,
+                  109,
+                  105,
+                  110,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Pays rent for token accounts created here; any key (a relayer), passed through the CPI."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner"
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "owner_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "policy",
+          "writable": true
+        },
+        {
+          "name": "policy_program"
+        },
+        {
+          "name": "policy_mint",
+          "writable": true
+        },
+        {
+          "name": "policy_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "policy"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "impl_authority",
+          "docs": [
+            "The implementation's authority PDA, signed through invoke_signed; checked against vault.implementation."
+          ],
+          "signer": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        },
+        {
+          "name": "owner_update",
+          "type": {
+            "option": {
+              "defined": {
+                "name": "OwnerUpdate"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "sweep_untracked_sol",
+      "docs": [
+        "Pay SOL that reached the vault outside any deposit record to the cached owner (EVM",
+        "sweepUntracked). Anyone may submit it; requires a current owner cache under the default",
+        "verifier; the current policy rate applies."
+      ],
+      "discriminator": [
+        235,
+        116,
+        11,
+        238,
+        194,
+        2,
+        132,
+        203
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.default_verifier",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "writable": true
+        },
+        {
+          "name": "policy",
+          "writable": true
+        },
+        {
+          "name": "policy_program"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "sweep_untracked_token",
+      "docs": [
+        "Pay tokens that reached the vault's ATA outside any deposit record to the cached owner."
+      ],
+      "discriminator": [
+        80,
+        131,
+        159,
+        89,
+        163,
+        18,
+        218,
+        224
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "verifier_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  101,
+                  114,
+                  105,
+                  102,
+                  105,
+                  101,
+                  114,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.default_verifier",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.factory",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.identity_hash",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_mint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  45,
+                  109,
+                  105,
+                  110,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner"
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "owner_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "policy",
+          "writable": true
+        },
+        {
+          "name": "policy_program"
+        },
+        {
+          "name": "policy_mint",
+          "writable": true
+        },
+        {
+          "name": "policy_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "policy"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "transfer_authority",
+      "docs": [
+        "Two-step authority transfer (EVM transferOwnership / acceptOwnership)."
+      ],
+      "discriminator": [
+        48,
+        169,
+        76,
+        72,
+        229,
+        180,
+        55,
+        161
+      ],
+      "accounts": [
+        {
+          "name": "factory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  102,
+                  97,
+                  99,
+                  116,
+                  111,
+                  114,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  118,
+                  105,
+                  117,
+                  109,
+                  46,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "factory.seed_authority",
+                "account": "Factory"
+              },
+              {
+                "kind": "account",
+                "path": "factory.params_hash",
+                "account": "Factory"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "factory"
+          ]
+        },
+        {
+          "name": "clock",
+          "address": "SysvarC1ock11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_authority",
+          "type": "pubkey"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Deposit",
+      "discriminator": [
+        148,
+        146,
+        121,
+        66,
+        207,
+        173,
+        21,
+        227
+      ]
+    },
+    {
+      "name": "Factory",
+      "discriminator": [
+        159,
+        68,
+        192,
+        61,
+        48,
+        249,
+        216,
+        202
+      ]
+    },
+    {
+      "name": "Vault",
+      "discriminator": [
+        211,
+        8,
+        232,
+        43,
+        2,
+        152,
+        117,
+        119
+      ]
+    },
+    {
+      "name": "VaultMint",
+      "discriminator": [
+        219,
+        139,
+        146,
+        175,
+        62,
+        90,
+        224,
+        254
+      ]
+    },
+    {
+      "name": "VerifierConfig",
+      "discriminator": [
+        176,
+        103,
+        248,
+        36,
+        138,
+        167,
+        176,
+        220
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "AlphaAttesterSet",
+      "discriminator": [
+        207,
+        205,
+        189,
+        128,
+        9,
+        114,
+        196,
+        19
+      ]
+    },
+    {
+      "name": "AlphaModeSet",
+      "discriminator": [
+        218,
+        201,
+        194,
+        30,
+        142,
+        225,
+        157,
+        219
+      ]
+    },
+    {
+      "name": "Claimed",
+      "discriminator": [
+        217,
+        192,
+        123,
+        72,
+        108,
+        150,
+        248,
+        33
+      ]
+    },
+    {
+      "name": "Funded",
+      "discriminator": [
+        67,
+        84,
+        56,
+        88,
+        192,
+        12,
+        201,
+        177
+      ]
+    },
+    {
+      "name": "ImplementationRegistered",
+      "discriminator": [
+        28,
+        80,
+        5,
+        49,
+        215,
+        116,
+        15,
+        189
+      ]
+    },
+    {
+      "name": "OwnerRefreshed",
+      "discriminator": [
+        75,
+        39,
+        195,
+        90,
+        116,
+        166,
+        242,
+        144
+      ]
+    },
+    {
+      "name": "Refunded",
+      "discriminator": [
+        35,
+        103,
+        149,
+        246,
+        196,
+        123,
+        221,
+        99
+      ]
+    },
+    {
+      "name": "UntrackedSwept",
+      "discriminator": [
+        194,
+        99,
+        184,
+        241,
+        112,
+        224,
+        125,
+        183
+      ]
+    },
+    {
+      "name": "VaultImplementationChanged",
+      "discriminator": [
+        85,
+        108,
+        204,
+        141,
+        49,
+        194,
+        199,
+        249
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Unauthorized"
+    },
+    {
+      "code": 6001,
+      "name": "NotImplementation",
+      "msg": "Caller is not the authority PDA of this vault's implementation"
+    },
+    {
+      "code": 6002,
+      "name": "ImplementationNotRegistered",
+      "msg": "Implementation is not registered with the factory"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidImplementation",
+      "msg": "Implementation must be a nonzero address"
+    },
+    {
+      "code": 6004,
+      "name": "TooManyImplementations",
+      "msg": "Too many registered implementations"
+    },
+    {
+      "code": 6005,
+      "name": "NoImplementationProposed",
+      "msg": "No implementation proposal is pending"
+    },
+    {
+      "code": 6006,
+      "name": "ImplementationChangeNotReady",
+      "msg": "Implementation notice has not elapsed"
+    },
+    {
+      "code": 6007,
+      "name": "WrongFactory",
+      "msg": "Wrong factory for this vault"
+    },
+    {
+      "code": 6008,
+      "name": "WrongVault",
+      "msg": "Deposit does not belong to this vault"
+    },
+    {
+      "code": 6009,
+      "name": "VerifierNotAllowed",
+      "msg": "Verifier is not allowed by the factory"
+    },
+    {
+      "code": 6010,
+      "name": "WrongVerifierConfig",
+      "msg": "Verifier config does not belong to this verifier"
+    },
+    {
+      "code": 6011,
+      "name": "CannotRevokeDefault",
+      "msg": "The default verifier cannot be revoked; activate another first"
+    },
+    {
+      "code": 6012,
+      "name": "NoVerifierProposed",
+      "msg": "No verifier proposal is pending"
+    },
+    {
+      "code": 6013,
+      "name": "VerifierChangeNotReady",
+      "msg": "Verifier change notice has not elapsed"
+    },
+    {
+      "code": 6014,
+      "name": "InvalidRefundWindow",
+      "msg": "Refund window is outside factory bounds"
+    },
+    {
+      "code": 6015,
+      "name": "DepositConsumed",
+      "msg": "Deposit was already consumed"
+    },
+    {
+      "code": 6016,
+      "name": "RefundNotReady",
+      "msg": "Refund window has not elapsed"
+    },
+    {
+      "code": 6017,
+      "name": "NotFunderOrRefunder",
+      "msg": "Caller is not this deposit's refunder (the named refunder, else the funder)"
+    },
+    {
+      "code": 6018,
+      "name": "OwnerUpdateNotFresh",
+      "msg": "Owner update is older than the newest proof this vault has seen"
+    },
+    {
+      "code": 6019,
+      "name": "NotCachedOwner",
+      "msg": "Destination is not the cached owner of this vault"
+    },
+    {
+      "code": 6020,
+      "name": "OwnerCacheStale",
+      "msg": "Owner cache is stale: a signer key was removed since the owner was proven"
+    },
+    {
+      "code": 6021,
+      "name": "OwnerCacheVerifierMismatch",
+      "msg": "Owner cache was proven under a different verifier than this deposit pins"
+    },
+    {
+      "code": 6022,
+      "name": "InvalidAmount",
+      "msg": "Amount must be nonzero"
+    },
+    {
+      "code": 6023,
+      "name": "ConstraintsUnsupported",
+      "msg": "Constraints are not supported: the verifier has no constraint signers"
+    },
+    {
+      "code": 6024,
+      "name": "ConstraintNotSatisfied",
+      "msg": "Constraint not satisfied: no ed25519 signature by a constraint signer over this deposit's commitment precedes this instruction"
+    },
+    {
+      "code": 6025,
+      "name": "TooManyConstraintSigners",
+      "msg": "Too many constraint signers"
+    },
+    {
+      "code": 6026,
+      "name": "InvalidFactoryParams",
+      "msg": "params_hash does not commit to the given factory parameters"
+    },
+    {
+      "code": 6027,
+      "name": "InvalidPolicy",
+      "msg": "Policy must be a nonzero address"
+    },
+    {
+      "code": 6028,
+      "name": "NoPolicyProposed",
+      "msg": "No policy proposal is pending"
+    },
+    {
+      "code": 6029,
+      "name": "PolicyChangeNotReady",
+      "msg": "Policy change notice has not elapsed"
+    },
+    {
+      "code": 6030,
+      "name": "InvalidSignerKey",
+      "msg": "Signer key is all zero"
+    },
+    {
+      "code": 6031,
+      "name": "SignerKeyNotOnCurve",
+      "msg": "Signer key is not a point on the P-256 curve"
+    },
+    {
+      "code": 6032,
+      "name": "DepositNotConsumed",
+      "msg": "Deposit is not consumed yet"
+    },
+    {
+      "code": 6033,
+      "name": "SignerKeyAlreadyAccepted",
+      "msg": "Signer key is already accepted"
+    },
+    {
+      "code": 6034,
+      "name": "NoSignerKeys",
+      "msg": "At least one signer key is required"
+    },
+    {
+      "code": 6035,
+      "name": "TooManySignerKeys",
+      "msg": "Too many signer keys"
+    },
+    {
+      "code": 6036,
+      "name": "NoSignerKeyProposed",
+      "msg": "No signer key proposal is pending"
+    },
+    {
+      "code": 6037,
+      "name": "SignerKeyChangeNotReady",
+      "msg": "Signer key notice has not elapsed"
+    },
+    {
+      "code": 6038,
+      "name": "UnknownSignerKey",
+      "msg": "Unknown signer key"
+    },
+    {
+      "code": 6039,
+      "name": "NotPendingAuthority",
+      "msg": "Caller is not the pending authority"
+    },
+    {
+      "code": 6040,
+      "name": "NothingToSweep",
+      "msg": "Nothing untracked to sweep"
+    },
+    {
+      "code": 6041,
+      "name": "WrongMint",
+      "msg": "Wrong mint for this account"
+    },
+    {
+      "code": 6042,
+      "name": "ImplementationNotImmutable",
+      "msg": "Implementation program must be deployed and immutable: burn its upgrade authority first"
+    },
+    {
+      "code": 6043,
+      "name": "VerifierNotImmutable",
+      "msg": "Verifier program must be deployed and immutable: burn its upgrade authority first"
+    },
+    {
+      "code": 6044,
+      "name": "WrongProgramData",
+      "msg": "Program data account does not belong to the program"
+    },
+    {
+      "code": 6045,
+      "name": "AlphaAttestationRequired",
+      "msg": "Verifier is in alpha: no alpha attester signature approving this action precedes this instruction"
+    },
+    {
+      "code": 6046,
+      "name": "AlphaAttestationExpired",
+      "msg": "Alpha attestation has expired"
+    },
+    {
+      "code": 6047,
+      "name": "InvalidAlphaAttester",
+      "msg": "Alpha attester must be a nonzero key"
+    }
+  ],
+  "types": [
+    {
+      "name": "AlphaAttesterSet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "factory",
+            "type": "pubkey"
+          },
+          {
+            "name": "attester",
+            "type": "pubkey"
+          },
+          {
+            "name": "epoch",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AlphaModeSet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "factory",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "enabled",
+            "type": "bool"
+          },
+          {
+            "name": "epoch",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Claimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "to",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Deposit",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "funder",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "constraint",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "refund_window",
+            "type": "i64"
+          },
+          {
+            "name": "funded_at",
+            "type": "i64"
+          },
+          {
+            "name": "consumed",
+            "type": "bool"
+          },
+          {
+            "name": "refunder",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "reference",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Factory",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "authority",
+            "docs": [
+              "Administers verifiers, policy, signer keys, constraint signers and implementations.",
+              "Transferred in two steps."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "seed_authority",
+            "docs": [
+              "The authority this factory was created for: a seed of this PDA",
+              "(`[FACTORY_SEED, SCHEME_VERSION, seed_authority, params_hash]`); never changes."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "params_hash",
+            "docs": [
+              "sha256 commitment to every other initialize_factory argument; also a seed of this PDA, so the",
+              "only factory anyone can create at this address is the one with exactly these values."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "pending_authority",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "scheme_version",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "ns_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "default_verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_verifier_eta",
+            "type": "i64"
+          },
+          {
+            "name": "policy",
+            "docs": [
+              "The fee policy: a `PolicyConfig` account of the p2id_policy program (or a successor with the",
+              "same instruction interface), which quotes the rate at funding and books fees at settlement.",
+              "Changed through propose_policy / activate_policy after `policy_change_delay`, so a new rate,",
+              "being a new policy address, always carries public notice (EVM: proposePolicy → activatePolicy)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_policy",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_policy_eta",
+            "type": "i64"
+          },
+          {
+            "name": "policy_change_delay",
+            "type": "i64"
+          },
+          {
+            "name": "verifier_change_delay",
+            "type": "i64"
+          },
+          {
+            "name": "min_refund_window",
+            "type": "i64"
+          },
+          {
+            "name": "max_refund_window",
+            "type": "i64"
+          },
+          {
+            "name": "default_implementation",
+            "docs": [
+              "Implementation program new vaults start on (EVM defaultImplementation)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "implementations",
+            "docs": [
+              "Implementation programs a vault owner may move their vault to (EVM isRegistered). Only the",
+              "factory authority adds to this list, after `implementation_change_delay` notice; nothing",
+              "removes from it, so a vault never loses the implementation its owner chose."
+            ],
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "proposed_implementation",
+            "type": "pubkey"
+          },
+          {
+            "name": "proposed_implementation_eta",
+            "type": "i64"
+          },
+          {
+            "name": "proposed_implementation_make_default",
+            "type": "bool"
+          },
+          {
+            "name": "implementation_change_delay",
+            "type": "i64"
+          },
+          {
+            "name": "alpha_attester",
+            "docs": [
+              "ed25519 key whose signature approves payouts under a verifier that is in alpha (EVM",
+              "defaultAttester): the backend, which knows which wallet each identity authenticated with and",
+              "so can refuse what a flawed circuit would let through. It can withhold, never move funds."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "alpha_epoch",
+            "docs": [
+              "Signed into every alpha approval; bumped when the attester or any verifier's alpha mode",
+              "changes, so approvals already handed out stop working (EVM alphaEpoch)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                128
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Funded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "funder",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "constraint",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "refund_window",
+            "type": "i64"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "reference",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ImplementationRegistered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "factory",
+            "type": "pubkey"
+          },
+          {
+            "name": "implementation",
+            "type": "pubkey"
+          },
+          {
+            "name": "is_default",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OwnerRefreshed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "iat",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OwnerUpdate",
+      "docs": [
+        "What an implementation asks the router to record after verifying an identity proof: the wallet",
+        "the proof names and the token's issue time."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "iat",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Refunded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "to",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "UntrackedSwept",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "to",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vault",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "factory",
+            "type": "pubkey"
+          },
+          {
+            "name": "identity_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "ns_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "owner",
+            "docs": [
+              "Wallet of the newest accepted proof; receives proofless settlements while the cache is current."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "latest_proof_iat",
+            "type": "i64"
+          },
+          {
+            "name": "owner_revision",
+            "type": "u64"
+          },
+          {
+            "name": "owner_verifier",
+            "docs": [
+              "Verifier the cached owner was proven under; a deposit is paid only if it pins this verifier."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "owner_key_set_revision",
+            "docs": [
+              "verifier_config.key_set_revision when the owner was cached; a signer-key removal invalidates the cache."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "deposit_seq",
+            "type": "u64"
+          },
+          {
+            "name": "tracked_sol",
+            "docs": [
+              "Lamports held for unconsumed SOL deposits; anything above rent + this is untracked."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "implementation",
+            "docs": [
+              "The implementation program whose authority PDA may fund and settle this vault (EVM: the",
+              "implementation a vault proxy points at). Set from factory.default_implementation at deploy;",
+              "only the cached owner moves it, and only to a registered implementation."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                128
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultImplementationChanged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "implementation",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultMint",
+      "docs": [
+        "Token balance of `vault`'s ATA for `mint` that belongs to unconsumed deposits."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "tracked",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "VerifierConfig",
+      "docs": [
+        "What the EVM stack keeps in PviumVerifier and PviumIdentity, per verifier program: whether the",
+        "factory accepts it, which circuit it verifies, the Privy keys a token must be signed by, and the",
+        "constraint signers. The Sunspot verifier program itself is stateless. Created by propose_verifier",
+        "(or initialize_factory for the first), administered by the factory authority. Deposits pin a",
+        "verifier, so a settlement is checked against the deposit's config."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "factory",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "allowed",
+            "docs": [
+              "False until activated, and again after revoke_verifier. Deposits pinned to a verifier that is",
+              "no longer allowed can only be refunded."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "circuit_version",
+            "type": "u16"
+          },
+          {
+            "name": "vk_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "signer_keys",
+            "docs": [
+              "P-256 keys (x || y) a proof's token must have been signed by; public inputs 2-5 of the",
+              "circuit name the key and the ZK proof binds the token signature to it. Additions wait",
+              "SIGNER_KEY_DELAY, removals are immediate (EVM PviumIdentity)."
+            ],
+            "type": {
+              "vec": {
+                "array": [
+                  "u8",
+                  64
+                ]
+              }
+            }
+          },
+          {
+            "name": "proposed_signer_key",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          },
+          {
+            "name": "proposed_signer_key_eta",
+            "type": "i64"
+          },
+          {
+            "name": "key_set_revision",
+            "docs": [
+              "Incremented by remove_signer_key and when a released verifier re-enters alpha; owner caches",
+              "built under an older revision are stale (EVM ownerRevision + alphaRevision)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "alpha",
+            "docs": [
+              "While true, every payout under this verifier needs the factory's alpha attester to have",
+              "approved it earlier in the transaction (EVM isAlpha(vkHash): a new verifier is in alpha until",
+              "the authority releases it with set_alpha(false))."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "constraint_signers",
+            "docs": [
+              "ed25519 keys whose signature over CONSTRAINT_PREFIX || factory || commitment releases a",
+              "constrained deposit funded under this verifier. Managed immediately (EVM setConstraintSigner)."
+            ],
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

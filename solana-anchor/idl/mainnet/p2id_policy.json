@@ -1,0 +1,1134 @@
+{
+  "address": "3sxHpa5bnZpTajnbaqwUM2VN2K3wzEC9cSyqKjQ7SNmy",
+  "metadata": {
+    "name": "p2id_policy",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "P2ID fee policy: quotes the fee rate to vaults and books the fees they deliver (EVM PviumP2IDPolicy)"
+  },
+  "instructions": [
+    {
+      "name": "accept_authority",
+      "discriminator": [
+        107,
+        86,
+        198,
+        91,
+        33,
+        12,
+        107,
+        160
+      ],
+      "accounts": [
+        {
+          "name": "policy",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "policy.seed_authority",
+                "account": "PolicyConfig"
+              },
+              {
+                "kind": "account",
+                "path": "policy.vault_program",
+                "account": "PolicyConfig"
+              },
+              {
+                "kind": "account",
+                "path": "policy.fee_bps",
+                "account": "PolicyConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "new_authority",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "collect_fee_sol",
+      "docs": [
+        "A vault reports SOL it just transferred to this policy. Books it only if the balance shows",
+        "it arrived (accounted + amount <= balance above rent), as collectFee does."
+      ],
+      "discriminator": [
+        124,
+        173,
+        32,
+        197,
+        117,
+        102,
+        189,
+        253
+      ],
+      "accounts": [
+        {
+          "name": "policy",
+          "writable": true
+        },
+        {
+          "name": "factory"
+        },
+        {
+          "name": "vault",
+          "docs": [
+            "The reporting vault: a PDA the vault program signed for via invoke_signed."
+          ],
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "verifier",
+          "type": "pubkey"
+        },
+        {
+          "name": "claimer",
+          "type": "pubkey"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "collect_fee_token",
+      "docs": [
+        "A vault reports tokens it just transferred to this policy's associated token account (`amount`",
+        "is what arrived, after any Token-2022 transfer fee)."
+      ],
+      "discriminator": [
+        193,
+        245,
+        86,
+        78,
+        59,
+        244,
+        222,
+        117
+      ],
+      "accounts": [
+        {
+          "name": "policy",
+          "writable": true
+        },
+        {
+          "name": "factory"
+        },
+        {
+          "name": "vault",
+          "docs": [
+            "The reporting vault: a PDA the vault program signed for via invoke_signed."
+          ],
+          "signer": true
+        },
+        {
+          "name": "policy_mint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121,
+                  45,
+                  109,
+                  105,
+                  110,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "policy"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Pays rent for a first-seen mint; the claim transaction's payer, passed through the CPI."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "policy_token_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "policy"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "verifier",
+          "type": "pubkey"
+        },
+        {
+          "name": "claimer",
+          "type": "pubkey"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_policy",
+      "docs": [
+        "Create the policy for `authority` quoting `fee_bps` to vaults of `vault_program`. All three",
+        "are PDA seeds, so anyone may submit this and only that policy comes out."
+      ],
+      "discriminator": [
+        9,
+        186,
+        86,
+        225,
+        129,
+        162,
+        231,
+        56
+      ],
+      "accounts": [
+        {
+          "name": "policy",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "authority"
+              },
+              {
+                "kind": "arg",
+                "path": "vault_program"
+              },
+              {
+                "kind": "arg",
+                "path": "fee_bps"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "authority",
+          "type": "pubkey"
+        },
+        {
+          "name": "vault_program",
+          "type": "pubkey"
+        },
+        {
+          "name": "fee_bps",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "quote_fee",
+      "docs": [
+        "The rate a vault freezes into a deposit at funding (IP2IDPolicy.feeBps). Returned as return data."
+      ],
+      "discriminator": [
+        208,
+        137,
+        101,
+        168,
+        56,
+        158,
+        47,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "policy"
+        }
+      ],
+      "args": [
+        {
+          "name": "_verifier",
+          "type": "pubkey"
+        },
+        {
+          "name": "_mint",
+          "type": "pubkey"
+        }
+      ],
+      "returns": "u16"
+    },
+    {
+      "name": "set_factory",
+      "docs": [
+        "Bind the factory once (PviumP2IDPolicy.setFactory). Fees are refused until then."
+      ],
+      "discriminator": [
+        46,
+        80,
+        105,
+        138,
+        222,
+        108,
+        79,
+        228
+      ],
+      "accounts": [
+        {
+          "name": "policy",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "policy.seed_authority",
+                "account": "PolicyConfig"
+              },
+              {
+                "kind": "account",
+                "path": "policy.vault_program",
+                "account": "PolicyConfig"
+              },
+              {
+                "kind": "account",
+                "path": "policy.fee_bps",
+                "account": "PolicyConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "policy"
+          ]
+        },
+        {
+          "name": "factory"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "transfer_authority",
+      "discriminator": [
+        48,
+        169,
+        76,
+        72,
+        229,
+        180,
+        55,
+        161
+      ],
+      "accounts": [
+        {
+          "name": "policy",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "policy.seed_authority",
+                "account": "PolicyConfig"
+              },
+              {
+                "kind": "account",
+                "path": "policy.vault_program",
+                "account": "PolicyConfig"
+              },
+              {
+                "kind": "account",
+                "path": "policy.fee_bps",
+                "account": "PolicyConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "policy"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "new_authority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "withdraw_fees_sol",
+      "discriminator": [
+        49,
+        72,
+        141,
+        211,
+        171,
+        119,
+        173,
+        211
+      ],
+      "accounts": [
+        {
+          "name": "policy",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "policy.seed_authority",
+                "account": "PolicyConfig"
+              },
+              {
+                "kind": "account",
+                "path": "policy.vault_program",
+                "account": "PolicyConfig"
+              },
+              {
+                "kind": "account",
+                "path": "policy.fee_bps",
+                "account": "PolicyConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "policy"
+          ]
+        },
+        {
+          "name": "to",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "withdraw_fees_token",
+      "discriminator": [
+        164,
+        141,
+        26,
+        138,
+        241,
+        201,
+        11,
+        232
+      ],
+      "accounts": [
+        {
+          "name": "policy",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "policy.seed_authority",
+                "account": "PolicyConfig"
+              },
+              {
+                "kind": "account",
+                "path": "policy.vault_program",
+                "account": "PolicyConfig"
+              },
+              {
+                "kind": "account",
+                "path": "policy.fee_bps",
+                "account": "PolicyConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "policy"
+          ]
+        },
+        {
+          "name": "policy_mint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  50,
+                  105,
+                  100,
+                  46,
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121,
+                  45,
+                  109,
+                  105,
+                  110,
+                  116,
+                  46,
+                  118,
+                  49
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "policy"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "policy_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "policy"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "to_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "to"
+              },
+              {
+                "kind": "account",
+                "path": "token_program"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "to"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "PolicyConfig",
+      "discriminator": [
+        219,
+        7,
+        79,
+        84,
+        175,
+        51,
+        148,
+        146
+      ]
+    },
+    {
+      "name": "PolicyMint",
+      "discriminator": [
+        199,
+        152,
+        170,
+        142,
+        164,
+        87,
+        213,
+        1
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "FeeReceived",
+      "discriminator": [
+        62,
+        86,
+        28,
+        217,
+        131,
+        5,
+        231,
+        231
+      ]
+    },
+    {
+      "name": "FeeWithdrawn",
+      "discriminator": [
+        167,
+        107,
+        0,
+        35,
+        67,
+        79,
+        125,
+        118
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Unauthorized"
+    },
+    {
+      "code": 6001,
+      "name": "FeeTooHigh",
+      "msg": "Fee exceeds MAX_FEE_BPS"
+    },
+    {
+      "code": 6002,
+      "name": "FactoryAlreadySet",
+      "msg": "Factory already set"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidFactory",
+      "msg": "Factory account is not owned by the vault program"
+    },
+    {
+      "code": 6004,
+      "name": "WrongFactory",
+      "msg": "Policy is not bound to this factory"
+    },
+    {
+      "code": 6005,
+      "name": "NotVault",
+      "msg": "Caller is not a vault of the vault program"
+    },
+    {
+      "code": 6006,
+      "name": "FeeNotReceived",
+      "msg": "Fee not received"
+    },
+    {
+      "code": 6007,
+      "name": "InsufficientFees",
+      "msg": "Insufficient booked fees"
+    },
+    {
+      "code": 6008,
+      "name": "NotPendingAuthority",
+      "msg": "Caller is not the pending authority"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidAmount",
+      "msg": "Amount must be nonzero"
+    }
+  ],
+  "types": [
+    {
+      "name": "FeeReceived",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "policy",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "claimer",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FeeWithdrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "policy",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "to",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PolicyConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "authority",
+            "docs": [
+              "Withdraws fees, binds the factory, transfers authority (two steps)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "seed_authority",
+            "docs": [
+              "The authority this policy was created for: a PDA seed, never changes."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "pending_authority",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "vault_program",
+            "docs": [
+              "The vault program whose vaults may report fees; a PDA seed."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "factory",
+            "docs": [
+              "Bound once with set_factory, as PviumP2IDPolicy.setFactory; fees are refused until then."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_bps",
+            "docs": [
+              "The rate quoted to every vault; a PDA seed, so a new rate is a new policy address."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "fees_owed_sol",
+            "docs": [
+              "SOL booked through collect_fee_sol and not yet withdrawn / all SOL ever booked (receipt check)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "accounted_sol",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "PolicyMint",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "policy",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "fees_owed",
+            "type": "u64"
+          },
+          {
+            "name": "accounted",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "_reserved",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
