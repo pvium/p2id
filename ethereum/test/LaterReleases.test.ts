@@ -70,6 +70,13 @@ describe('release sync: a chain is brought up to everything released, owner step
         await implementationCreationCode('P2IDVaultV2', addresses.factory),
       ),
     );
+    const v3 = ethers.getCreate2Address(
+      addresses.factory,
+      IMPLEMENTATION_SALT,
+      ethers.keccak256(
+        await implementationCreationCode('P2IDVaultV3', addresses.factory),
+      ),
+    );
     const run = (signer: any = deployer) =>
       syncReleases({
         environment,
@@ -84,7 +91,7 @@ describe('release sync: a chain is brought up to everything released, owner step
       (
         await ethers.getContractAt('PviumVerifierV2', verifier)
       ).isConstraintSigner(who); // same getter on every PviumVerifier
-    return { deployer, addresses, factory, policy, sets, v2, run, signerOn };
+    return { deployer, addresses, factory, policy, sets, v2, v3, run, signerOn };
   }
   const labels = (steps: { label: string }[]) => steps.map((s) => s.label);
 
@@ -131,6 +138,12 @@ describe('release sync: a chain is brought up to everything released, owner step
     await time.increaseTo(eta);
     expect(labels((await s.run()).sent)).to.deep.equal(['vault-v2-register']);
     expect(await s.factory.baseImplementation()).to.equal(s.v2);
+    // the factory holds one proposal at a time: the next release (V3) moves only once V2 is registered
+    expect(labels((await s.run()).sent)).to.deep.equal(['vault-v3-propose']);
+    expect(await s.factory.proposedImplementation()).to.equal(s.v3);
+    await time.increaseTo(await s.factory.proposedImplementationEta());
+    expect(labels((await s.run()).sent)).to.deep.equal(['vault-v3-register']);
+    expect(await s.factory.baseImplementation()).to.equal(s.v3);
     const last = await s.run(); // registered: nothing left to do
     expect([...last.sent, ...last.pending]).to.deep.equal([]);
   });
